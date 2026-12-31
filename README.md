@@ -30,7 +30,13 @@ Aşağıdaki paketlerden **birini** indirin. Mac’in işlemci tipini bilmiyorsa
 
 **Linux.** Grafik oturumu, XCB veya Wayland, libgomp ve uyumlu sistem kitaplıkları gerekir. Reranker için glibc 2.28+, Direct için glibc 2.34+, GLIBCXX_3.4.30 ve OpenSSL 3 hedeflenir. [Linux notları](packaging/portable/linux.txt)
 
-Bu sürüm sınırları paket bileşenlerine ve kod yollarına dayanır. Fiziksel cihaz ve sürüm kapsamı için [denetim notlarına](docs/Dogrulama.md) bakın. Mac paketlerinde yerel imza vardır. Apple noter onayı ve Windows yayıncı imzası yoktur. Çalıştırmadan önce [dosya özetini kontrol edin](docs/paket-kontrolu.txt).
+Ubuntu 24.04’te Qt açılırken bir sistem kitaplığının eksik olduğu bildirilirse [paket testinde](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/runs/52943680244) kullanılan bileşenleri kurabilirsiniz.
+
+```sh
+sudo apt-get install libegl1 libgl1 libxkbcommon-x11-0 libx11-xcb1 libxcb-cursor0 libgomp1
+```
+
+Windows Server 2022 ve Ubuntu 24.04 üzerinde indirilen paketlerin arayüzleri modeller yüklenmeden sınandı. Diğer sürüm hedefleri paket bileşenlerine ve kod yollarına dayanır. Fiziksel cihaz ve sürüm kapsamı için [denetim notlarına](docs/Dogrulama.md) bakın. Mac paketlerinde yerel imza vardır. Apple noter onayı ve Windows yayıncı imzası yoktur. Çalıştırmadan önce [dosya özetini kontrol edin](docs/paket-kontrolu.txt).
 
 ## İlk açılış
 
@@ -86,15 +92,15 @@ oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-macos-universal
 shasum -a 256 -c SHA256SUMS
 ```
 
-Diğer sistemler için `:` işaretinden sonraki etiketi değiştirin. Dosyayı açmadan önce [sürümdeki SHA-256 değerini](docs/SHA256SUMS) [kendi sisteminizde kontrol edin](docs/paket-kontrolu.txt).
+[Beş paketin indirme denetimi](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/runs/52944237297) geçti. Dosyayı açmadan önce [sürümdeki SHA-256 değerini](docs/SHA256SUMS) [kendi sisteminizde kontrol edin](docs/paket-kontrolu.txt).
 
-| Sistem | Etiket |
+| Sistem | ORAS komutu |
 |---|---|
-| macOS Universal | `v1.2.2-macos-universal` |
-| Mac · Apple Silicon | `v1.2.2-macos-arm64` |
-| Mac · Intel | `v1.2.2-macos-x86_64` |
-| Windows x64 | `v1.2.2-windows-x64` |
-| Linux x86_64 | `v1.2.2-linux-x86_64` |
+| macOS Universal | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-macos-universal` |
+| Mac · Apple Silicon | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-macos-arm64` |
+| Mac · Intel | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-macos-x86_64` |
+| Windows x64 | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-windows-x64` |
+| Linux x86_64 | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-linux-x86_64` |
 
 ## Hesaplama
 
