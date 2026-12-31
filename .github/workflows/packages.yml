@@ -1,0 +1,118 @@
+name: Verify and publish desktop packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: desktop-packages-v1.2.2
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'turkerbdonmez/TUSGPT-Decide' &&
+      github.event.repository.private &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      RELEASE: v1.2.2
+      REGISTRY_PATH: ghcr.io/turkerbdonmez/tusgpt-decide
+      PACKAGE_API: users/turkerbdonmez/packages/container/tusgpt-decide
+    steps:
+      - name: Verify the pinned ORAS client
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+            https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_amd64.tar.gz \
+            --output oras.tar.gz
+          echo 'a3f9600ede822fa0eacc1160cb27243c1253f62cf2ddada7bebe203c551e6bb6  oras.tar.gz' | sha256sum --check --strict
+          mkdir bin
+          tar -xzf oras.tar.gz -C bin oras
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+
+      - name: Check the private release, publish each archive and pull it back
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo" | jq -e --arg repo "$GITHUB_REPOSITORY" \
+            '.private and .visibility == "private" and .full_name == $repo' >/dev/null
+
+          files=(TUSGPT-Decide-Linux-x86_64.tar.gz TUSGPT-Decide-Windows-x64.zip
+                 TUSGPT-Decide-macOS-Universal.zip TUSGPT-Decide-macOS-arm64.zip
+                 TUSGPT-Decide-macOS-x86_64.zip)
+          platforms=(linux-x86_64 windows-x64 macos-universal macos-arm64 macos-x86_64)
+          gh api "$repo/releases/tags/$RELEASE" > release.json
+          jq -e --arg tag "$RELEASE" \
+            '.tag_name == $tag and .draft == false and .prerelease == false and
+             (.assets | length == 6 and all(.state == "uploaded"))' release.json >/dev/null
+          printf '%s\n' SHA256SUMS "${files[@]}" | sort > allowed.txt
+          jq -r '.assets[].name' release.json | sort | cmp - allowed.txt
+          revision=$(gh api "$repo/commits/$RELEASE" --jq .sha)
+          published=$(jq -er '.published_at' release.json)
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "$repo/contents/docs/SHA256SUMS?ref=$revision" > expected.txt
+          gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" --dir release
+          cmp expected.txt release/SHA256SUMS
+          (cd release && sha256sum "${files[@]}") | cmp - expected.txt
+
+          # A new container package is private by default. Never replace a public
+          # package or a package owned by a different project.
+          package_check() {
+            test -s package.json && jq -e --arg repo "$GITHUB_REPOSITORY" \
+              '.visibility == "private" and .repository.full_name == $repo' package.json >/dev/null
+          }
+          status=$(curl -sS --retry 3 --output package.json --write-out '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$PACKAGE_API")
+          case "$status" in
+            200) package_check ;;
+            404) echo 'No existing package visible to this repository.' ;;
+            *) echo "::error::Package lookup failed (HTTP $status)" ; exit 1 ;;
+          esac
+
+          export DOCKER_CONFIG="$RUNNER_TEMP/desktop-registry"
+          mkdir -m 700 -p "$DOCKER_CONFIG"
+          trap 'rm -f "$DOCKER_CONFIG/config.json"' EXIT
+          printf '%s' "$GH_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for i in "${!files[@]}"; do
+            file="${files[i]}"
+            tag="$RELEASE-${platforms[i]}"
+            ref="$REGISTRY_PATH:$tag"
+            mime=application/zip
+            if [[ $file == *.tar.gz ]]; then mime=application/gzip; fi
+            mkdir publish
+            mv "release/$file" publish/
+            (
+              cd publish
+              sha256sum "$file" > SHA256SUMS
+              oras push --artifact-type application/vnd.tusgpt.decide.desktop.v1 \
+                --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+                --annotation "org.opencontainers.image.revision=$revision" \
+                --annotation "org.opencontainers.image.version=$tag" \
+                --annotation "org.opencontainers.image.created=$published" \
+                --annotation "org.opencontainers.image.description=TUSGPT-Decide · Desktop downloads via ORAS" \
+                "$ref" "$file:$mime" SHA256SUMS:text/plain
+            )
+            if [[ $i == 0 ]]; then
+              for attempt in 1 2 3 4 5; do
+                if gh api "$PACKAGE_API" > package.json && package_check; then break; fi
+                sleep 3
+              done
+              package_check
+              jq -r '.html_url, .visibility, .repository.full_name' package.json
+            fi
+            oras pull --output "download/$tag" "$ref"
+            cmp publish/SHA256SUMS "download/$tag/SHA256SUMS"
+            (cd "download/$tag" && sha256sum --check --strict SHA256SUMS)
+            mv publish "published-$tag"
+            echo "Verified $ref" >> "$GITHUB_STEP_SUMMARY"
+          done

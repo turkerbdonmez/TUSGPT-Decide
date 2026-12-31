@@ -11,11 +11,11 @@ from model_picker import ModelPicker
 from controller import Controller
 from catalog import MODELS
 from model_store import backend_name
+from ui_language import tr, localize, set_language as select_language
+from demo_cases import EXAMPLES, next_example
 
-EXAMPLE=("45 yaşında erkek hasta, altı ay önce sağ diz altı amputasyonu geçirmiş. "
-         "Özellikle geceleri sağ ayağında ve ayak parmaklarında yanma, batma ve elektrik "
-         "çarpması gibi ağrılar tarifliyor. Ağrıyı güdüğünde değil, artık mevcut olmayan "
-         "ayağında hissettiğini söylüyor. Muayenede güdükte kızarıklık, ödem veya hassasiyet yok.")
+# A fixed fixture for the reproducible chat-format checks.
+EXAMPLE=EXAMPLES[0]
 
 class Input(QPlainTextEdit):
     submit=Signal()
@@ -41,13 +41,15 @@ def display(row):
 
 def formatted(result,top,icd):
     return "\n".join(f"{i}. "+(r["code"]+" — " if icd else "")+display(r)
-                     +(" [Ek arama · "+r["kind"]+"]" if "kind" in r else "")
+                     +(tr(" [Ek arama · "," [Additional search · ")+localize(r["kind"])+"]" if "kind" in r else "")
                      for i,r in enumerate(result['rows'][:top],1))
 
 class Window(QMainWindow):
     def __init__(self, prefs=None, *, start=True, onboarding=None):
         super().__init__()
         self.prefs=prefs if prefs is not None else QSettings()
+        self.language="en" if pref(self.prefs,"language","tr")=="en" else "tr"
+        select_language(self.language)
         self.setWindowTitle("TUSGPT-Decide")
         self.resize(1110,765)
         self.setMinimumSize(790,582)
@@ -60,6 +62,7 @@ class Window(QMainWindow):
         self.sessions=[]
         self.session=None
         self.pending=""
+        self.demo_text=None
         self.generation=0
         self.revision=0
         self.n=0
@@ -93,8 +96,9 @@ class Window(QMainWindow):
         self.welcome=frame()
         intro=box(self.welcome,gap=12)
         intro.addWidget(mark(53),0,Qt.AlignHCenter)
-        intro.addWidget(label("Hangi olguyu inceleyelim?","intro"),0,Qt.AlignHCenter)
-        self.lead=label("Olgunuza en yakın tanıları ICD kodlarıyla sıralayın.","secondary",True)
+        self.question=label("","intro")
+        intro.addWidget(self.question,0,Qt.AlignHCenter)
+        self.lead=label("","secondary",True)
         self.lead.setAlignment(Qt.AlignCenter)
         intro.addWidget(self.lead)
         intro.addSpacing(14)
@@ -117,12 +121,13 @@ class Window(QMainWindow):
         foot.addStretch()
         self.shield=QLabel()
         foot.addWidget(self.shield)
-        self.foot=label("Yerel çalışır. Kişisel sağlık verisi girmeyin. Sonuçlar kesin tanı değildir.","fine")
+        self.foot=label("","fine")
         self.foot.setAlignment(Qt.AlignCenter)
         self.foot.setMinimumWidth(400)
         foot.addWidget(self.foot)
         foot.addStretch()
         self.stack.addLayout(foot)
+        self.translate_controls()
         self.apply_theme()
         self.c.changed.connect(self.state)
         self.c.counted.connect(self.counted)
@@ -180,32 +185,32 @@ class Window(QMainWindow):
         r.addStretch()
         side.addLayout(r)
         side.addSpacing(14)
-        self.new_btn=button("  Yeni olgu",self.new,"outline","plus","Yeni olgu")
+        self.new_btn=button("",self.new,"outline","plus")
         self.new_btn.setFixedHeight(40)
         side.addWidget(self.new_btn)
         side.addSpacing(17)
         r=box(None,True,margins=(9,0,0,0))
-        r.addWidget(label("Bu oturum","caption"))
+        self.history_label=label("","caption")
+        r.addWidget(self.history_label)
         r.addStretch()
-        self.clear_btn=button("",self.clear_cases,"icon","trash","Oturumu temizle",15)
+        self.clear_btn=button("",self.clear_cases,"icon","trash",size=15)
         r.addWidget(self.clear_btn)
         side.addLayout(r)
         self.history=QListWidget()
-        self.history.setAccessibleName("Oturumdaki olgular")
         self.history.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.history.setTextElideMode(Qt.ElideRight)
         self.history.currentRowChanged.connect(self.open_case)
         self.history.setSpacing(1)
         side.addWidget(self.history,1)
-        self.no_history=label("Olgularınız yalnızca bu pencere açıkken burada görünür.","small",True)
+        self.no_history=label("","small",True)
         self.no_history.setContentsMargins(9,4,10,0)
         side.addWidget(self.no_history)
         self.no_history_pad=frame()
         side.addWidget(self.no_history_pad,1)
         side.addWidget(frame("line"))
-        self.manage=button("  Model yönetimi", self.models,"nav","cube")
+        self.manage=button("", self.models,"nav","cube")
         side.addWidget(self.manage)
-        self.toggle=button("  Koyu tema", self.toggle_dark,"nav","moon")
+        self.toggle=button("", self.toggle_dark,"nav","moon")
         side.addWidget(self.toggle)
         r=box(None,True,margins=(11,4,0,1),gap=6)
         self.dot=QLabel()
@@ -217,14 +222,15 @@ class Window(QMainWindow):
     def toolbar(self):
         r=box(None,True,margins=(18,14,20,9),gap=7)
         self.stack.addLayout(r)
-        r.addWidget(button("",lambda:self.sidebar.setVisible(not self.sidebar.isVisible()),"icon","panel","Kenar çubuğunu aç veya kapat"))
-        self.pick=button("Reranker",self.models,"model","down","Model seçimi")
+        self.side_button=button("",lambda:self.sidebar.setVisible(not self.sidebar.isVisible()),"icon","panel")
+        r.addWidget(self.side_button)
+        self.pick=button("Reranker",self.models,"model","down")
         self.pick.setLayoutDirection(Qt.RightToLeft)
         self.precision=label("BF16","chip")
         r.addWidget(self.pick)
         r.addWidget(self.precision)
         r.addStretch()
-        self.settings_btn=button("  Ayarlar",self.options,"","sliders","Ayarlar")
+        self.settings_btn=button("",self.options,"","sliders")
         r.addWidget(self.settings_btn)
         self.need=frame("panel")
         holder=box(None,True,margins=(23,8,23,6))
@@ -233,7 +239,7 @@ class Window(QMainWindow):
         l=box(self.need,True,margins=(14,10,14,10),gap=10)
         self.notice=label("","",True)
         l.addWidget(self.notice,1)
-        self.get=button("Modeli seç veya indir",self.get_model,"solid")
+        self.get=button("",self.get_model,"solid")
         l.addWidget(self.get)
 
     def compose(self):
@@ -247,8 +253,6 @@ class Window(QMainWindow):
         self.main.addWidget(self.pane)
         l=box(self.pane,margins=(15,13,14,12),gap=7)
         self.editor=Input()
-        self.editor.setAccessibleName("Olgu metni")
-        self.editor.setPlaceholderText("Yakınmaları, öyküyü ve muayene bulgularını yazın…")
         self.editor.setTabChangesFocus(True)
         self.editor.setAcceptDrops(False)
         self.editor.setFixedHeight(65)
@@ -256,30 +260,71 @@ class Window(QMainWindow):
         self.editor.textChanged.connect(self.edited)
         l.addWidget(self.editor)
         r=box(None,True,gap=7)
-        self.number=button("",None,"choice","rank","Gösterilecek tanı sayısı",16)
+        self.number=button("",None,"choice","rank",size=16)
         self.menu=QMenu(self.number)
         self.menu.aboutToShow.connect(self.make_menu)
         self.number.setMenu(self.menu)
-        self.toggle_icd=button("ICD",self.change_icd,"choice",tip="ICD kodlarını göster veya gizle")
+        self.toggle_icd=button("ICD",self.change_icd,"choice")
         self.toggle_icd.setCheckable(True)
         r.addWidget(self.number)
         r.addWidget(self.toggle_icd)
-        self.scope_btn=button("Filtre yok",self.change_scope,"choice",tip="Ana tanılarla birlikte tüm 15.799 kodu tara")
+        self.scope_btn=button("",self.change_scope,"choice")
         self.scope_btn.setCheckable(True)
         r.addWidget(self.scope_btn)
         r.addStretch()
-        self.example=button("  Örnek olgu",self.example_case,"example","file","Örnek bir metin ekle",15)
+        self.example=button("",self.example_case,"example","file",size=15)
         r.addWidget(self.example)
         self.meter=label("","small")
         r.addWidget(self.meter)
-        self.send=button("", self.submit, "send","arrow","Gönder · Enter",21)
+        self.send=button("", self.submit, "send","arrow",size=21)
         r.addWidget(self.send)
         l.addLayout(r)
-        self.tip=label("Enter ile gönder   ·   Shift + Enter ile yeni satır","small")
+        self.tip=label("","small")
         self.tip.setAlignment(Qt.AlignCenter)
         self.main.addSpacing(13)
         self.main.addWidget(self.tip)
         self.tip.setMinimumHeight(18)
+
+    def set_language(self,code):
+        if code not in ("tr","en") or code==self.language:
+            return
+        self.language=code
+        self.prefs.setValue("language",code)
+        select_language(code)
+        self.translate_controls()
+        self.apply_theme()
+        self.refresh_options()
+        if not self.session:
+            self.render()
+        self.state()
+
+    def translate_controls(self):
+        self.question.setText(tr("Hangi olguyu inceleyelim?","Which case shall we explore?"))
+        self.foot.setText(tr("Yerel çalışır. Kişisel sağlık verisi girmeyin. Sonuçlar kesin tanı değildir.",
+                             "Runs locally. Use fictional cases only. Results are not diagnoses."))
+        self.new_btn.setText(tr("  Yeni olgu","  New case"))
+        self.history_label.setText(tr("Bu oturum","This session"))
+        self.history.setAccessibleName(tr("Oturumdaki olgular","Cases in this session"))
+        self.no_history.setText(tr("Olgularınız yalnızca bu pencere açıkken burada görünür.",
+                                   "Your cases stay here until you close this window."))
+        self.manage.setText(tr("  Model yönetimi","  Manage models"))
+        self.settings_btn.setText(tr("  Ayarlar","  Settings"))
+        self.editor.setAccessibleName(tr("Olgu metni","Case description in Turkish"))
+        self.scope_btn.setText(tr("Filtre yok","All codes"))
+        for widget,tip in (
+            (self.new_btn,tr("Yeni olgu","New case")),
+            (self.clear_btn,tr("Oturumu temizle","Clear session")),
+            (self.side_button,tr("Kenar çubuğunu aç veya kapat","Toggle sidebar")),
+            (self.pick,tr("Model seçimi","Choose model")),
+            (self.settings_btn,tr("Ayarlar","Settings")),
+            (self.number,tr("Gösterilecek tanı sayısı","Number of results")),
+            (self.toggle_icd,tr("ICD kodlarını göster veya gizle","Show or hide ICD codes")),
+            (self.send,tr("Gönder · Enter","Send · Enter")),
+        ):
+            widget.setToolTip(tip)
+            widget.setAccessibleName(tip)
+        if self.alert.property("message"):
+            self.alert.setText(localize(self.alert.property("message")))
 
     def apply_theme(self):
         self.colors=c=colors(self.dark)
@@ -289,7 +334,7 @@ class Window(QMainWindow):
             pal.setColor(role,QColor(c[k]))
         pal.setColor(QPalette.HighlightedText,Qt.white)
         self.setPalette(pal)
-        self.toggle.setText("  Açık tema" if self.dark else "  Koyu tema")
+        self.toggle.setText(tr("  Açık tema","  Light mode") if self.dark else tr("  Koyu tema","  Dark mode"))
         self.toggle.setProperty("symbol","sun" if self.dark else "moon")
         self.shield.setPixmap(icon("shield",c["sub"]).pixmap(16,16))
         recolor(self,c)
@@ -300,10 +345,17 @@ class Window(QMainWindow):
         self.apply_theme()
         self.state()
 
+    def count_label(self,n):
+        if self.unfiltered:
+            unit=tr("aday","match" if n==1 else "matches")
+        else:
+            unit=tr("tanı","diagnosis" if n==1 else "diagnoses")
+        return f"{n} {unit}"
+
     def make_menu(self):
         self.menu.clear()
         for i in range(1,11):
-            a=self.menu.addAction(f"{i} "+("aday" if self.unfiltered else "tanı"))
+            a=self.menu.addAction(self.count_label(i))
             a.setCheckable(True)
             a.setChecked(i==self.top)
             a.triggered.connect(lambda _,n=i:self.change_number(n))
@@ -330,6 +382,7 @@ class Window(QMainWindow):
                 setattr(self,k,t.isChecked())
                 self.prefs.setValue(k,t.isChecked())
             self.change_number(o.n.value())
+            self.set_language(o.language.currentData())
         family = o.open_family
         o.deleteLater()
         if family:
@@ -351,20 +404,24 @@ class Window(QMainWindow):
         self.editor.setFocus()
 
     def refresh_options(self):
-        self.number.setText(f"  {self.top} "+("aday" if self.unfiltered else "tanı"))
+        self.number.setText("  "+self.count_label(self.top))
         self.scope_btn.setChecked(self.unfiltered)
-        self.scope_btn.setToolTip("Filtreyi geri aç · Yalnızca tanı ve yaralanma kodları" if self.unfiltered
-                                  else "Filtreyi kaldır · 15.799 ICD kaydı arasında ara")
+        self.scope_btn.setToolTip(tr("Filtreyi geri aç · Yalnızca tanı ve yaralanma kodları","Limit results to diagnoses and injuries") if self.unfiltered
+                                  else tr("Filtreyi kaldır · 15.799 ICD kaydı arasında ara","Search all 15,799 ICD entries"))
+        self.scope_btn.setAccessibleName(self.scope_btn.toolTip())
         self.toggle_icd.setChecked(self.icd)
-        self.lead.setText("Olgunuza en yakın tanıları "+("ICD kodlarıyla " if self.icd else "")+"sıralayın.")
+        self.lead.setText(tr("Olgunuza en yakın tanıları "+("ICD kodlarıyla " if self.icd else "")+"sıralayın.",
+                             "Write a case in Turkish to see ranked diagnoses"+(" with ICD codes." if self.icd else ".")))
         if self.unfiltered:
-            self.lead.setText("15.799 ICD kaydı içinde tanıları, morfoloji ve diğer kodları birlikte sıralayın.")
+            self.lead.setText(tr("15.799 ICD kaydı içinde tanıları, morfoloji ve diğer kodları birlikte sıralayın.",
+                                 "Enter a case in Turkish to search all 15,799 ICD entries, including morphology codes."))
         if self.session:
             self.render()
 
     def error(self, msg):
         self.pending=""
-        self.alert.setText(msg)
+        self.alert.setProperty("message",msg)
+        self.alert.setText(localize(msg))
         self.alert.setVisible(bool(msg))
         self.editor.setReadOnly(False)
         self.editor.setFocus()
@@ -387,12 +444,12 @@ class Window(QMainWindow):
         ready=c.stage in ("ready","rank")
         waiting=c.stage in ("scan","verify","fetch","load")
         self.dot.setPixmap(icon("dot",self.colors["brand" if ready else "sub" if waiting else "hot"]).pixmap(14,14))
-        status="Hazır  ·  "+c.ready_label() if c.stage=="ready" else c.detail
+        status=tr("Hazır  ·  ","Ready  ·  ")+localize(c.ready_label()) if c.stage=="ready" else localize(c.detail)
         self.status.setText(self.status.fontMetrics().elidedText(status,Qt.ElideRight,156))
         self.status.setToolTip(status)
         self.need.setVisible(not ready)
-        self.notice.setText(c.detail)
-        self.get.setText("Ayrıntılar" if waiting else "Yeniden yükle" if c.stage=="idle" and c.path else "Modeli seç veya indir")
+        self.notice.setText(localize(c.detail))
+        self.get.setText(tr("Ayrıntılar","Details") if waiting else tr("Yeniden yükle","Reload") if c.stage=="idle" and c.path else tr("Modeli seç veya indir","Choose or download a model"))
         self.history.setEnabled(c.stage!="rank")
         self.clear_btn.setEnabled(c.stage!="rank")
         self.new_btn.setEnabled(c.stage!="rank")
@@ -407,18 +464,29 @@ class Window(QMainWindow):
         text=self.editor.toPlainText().strip()
         running=self.c.stage=="rank"
         too_big=self.n>self.c.limit or len(text)>50000
-        self.example.setVisible(not text and not running)
-        self.meter.setVisible(bool(text) or running)
-        self.meter.setText("Sıralanıyor…" if running else "Metin çok uzun" if len(text)>50000 else f"{self.n} / {self.c.limit} token" if self.n else "")
+        demo=self.demo_text is not None
+        self.example.setVisible((not text or demo) and not running)
+        self.example.setText(tr("  Başka örnek","  Next example") if demo else tr("  Örnek olgu","  Try example"))
+        symbol="refresh" if demo else "file"
+        if self.example.property("symbol")!=symbol:
+            self.example.setProperty("symbol",symbol)
+            self.example.setIcon(icon(symbol,self.colors["brand"]))
+        tip=tr("Başka bir kurgusal olgu göster","Show another fictional case") if demo else tr("20 kurgusal olgudan birini göster","Show one of 20 fictional cases")
+        self.example.setToolTip(tip)
+        self.example.setAccessibleName(tip)
+        self.meter.setVisible(running or (bool(text) and (not demo or self.body.width()>=655)))
+        self.meter.setText(tr("Sıralanıyor…","Ranking…") if running else tr("Metin çok uzun","Text too long") if len(text)>50000 else f"{self.n} / {self.c.limit} "+tr("token","tokens") if self.n else "")
         self.meter.setStyleSheet("color:"+self.colors["hot" if too_big else "sub"])
         self.send.setEnabled(bool(text) and self.c.stage=="ready" and not too_big)
         limit=f"{self.c.limit:,}".replace(",",".")
-        hint="En fazla 50.000 karakter girebilirsiniz." if len(text)>50000 else f"Bu model için sınır {limit} token. Metni kısaltın."
-        self.send.setToolTip(hint if too_big else "Gönder · Enter")
-        self.tip.setText(hint if too_big else "Enter ile gönder   ·   Shift + Enter ile yeni satır")
+        hint=tr("En fazla 50.000 karakter girebilirsiniz.","Enter up to 50,000 characters.") if len(text)>50000 else tr(f"Bu model için sınır {limit} token. Metni kısaltın.",f"Shorten the case to {self.c.limit:,} tokens or fewer.")
+        self.send.setToolTip(hint if too_big else tr("Gönder · Enter","Send · Enter"))
+        self.tip.setText(hint if too_big else tr("Enter ile gönder   ·   Shift + Enter ile yeni satır","Enter to send   ·   Shift + Enter for a new line"))
         self.tip.setVisible(not self.session or too_big)
 
     def edited(self):
+        if self.demo_text is not None and self.editor.toPlainText()!=self.demo_text:
+            self.demo_text=None
         self.generation+=1
         self.n=0
         self.alert.hide()
@@ -441,11 +509,14 @@ class Window(QMainWindow):
             self.status_controls()
 
     def example_case(self):
-        if not self.editor.toPlainText().strip():
-            self.editor.setPlainText(EXAMPLE)
-            self.editor.setFocus()
-            self.editor.moveCursor(self.editor.textCursor().MoveOperation.End)
-            QTimer.singleShot(0,self.fit)
+        text=self.editor.toPlainText()
+        if self.pending or self.c.stage=="rank" or (text.strip() and text!=self.demo_text):
+            return
+        self.demo_text=next_example(self.prefs)
+        self.editor.setPlainText(self.demo_text)
+        self.editor.setFocus()
+        self.editor.moveCursor(self.editor.textCursor().MoveOperation.End)
+        QTimer.singleShot(0,self.fit)
 
     def submit(self):
         text=self.editor.toPlainText().strip()
@@ -511,7 +582,13 @@ class Window(QMainWindow):
     def clear_cases(self):
         if self.pending:
             return
-        if QMessageBox.question(self,"Oturumu temizle","Bu penceredeki tüm olgular ve taslak silinsin mi?",QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes:
+        confirm=QMessageBox(QMessageBox.Question,tr("Oturumu temizle","Clear session"),
+                            tr("Bu penceredeki tüm olgular ve taslak silinsin mi?","Clear all cases and the draft in this window?"),
+                            QMessageBox.Yes|QMessageBox.No,self)
+        confirm.setDefaultButton(QMessageBox.No)
+        confirm.button(QMessageBox.Yes).setText(tr("Temizle","Clear"))
+        confirm.button(QMessageBox.No).setText(tr("Vazgeç","Cancel"))
+        if confirm.exec()==QMessageBox.Yes:
             self.sessions.clear()
             self.new()
             self.refresh_cases()
@@ -533,8 +610,8 @@ class Window(QMainWindow):
 
     def copy_answer(self):
         QApplication.clipboard().setText(formatted(self.shown(),self.top,self.icd))
-        self.copy.setText("  Kopyalandı")
-        QTimer.singleShot(1500,self.copy,lambda:self.copy.setText("  Kopyala"))
+        self.copy.setText(tr("  Kopyalandı","  Copied"))
+        QTimer.singleShot(1500,self.copy,lambda:self.copy.setText(tr("  Kopyala","  Copy")))
 
     def render(self):
         clear_layout(self.cards)
@@ -542,7 +619,8 @@ class Window(QMainWindow):
         for w in (self.upper,self.lower,self.welcome):
             w.setVisible(not show)
         self.scroll.setVisible(show)
-        self.editor.setPlaceholderText("Yeni bir olgu yazın…" if show else "Yakınmaları, öyküyü ve muayene bulgularını yazın…")
+        self.editor.setPlaceholderText(tr("Yeni bir olgu yazın…","Write a new case in Turkish…") if show else
+                                       tr("Yakınmaları, öyküyü ve muayene bulgularını yazın…","Describe symptoms, history and exam findings in Turkish…"))
         self.status_controls()
         self.fit()
         if not show:
@@ -551,7 +629,7 @@ class Window(QMainWindow):
         try:
             data=self.shown()
         except Exception:
-            self.cards.addWidget(label("Tüm kodlar taranamadı. Standart sonuçlara dönmek için Filtre yok seçimini kapatın.","problem",True))
+            self.cards.addWidget(label(tr("Tüm kodlar taranamadı. Standart sonuçlara dönmek için Filtre yok seçimini kapatın.","Search failed. Turn off All codes to show standard results."),"problem",True))
             return
         wrap=box(None,True)
         wrap.addSpacing(38)
@@ -563,19 +641,19 @@ class Window(QMainWindow):
         q.setTextInteractionFlags(Qt.TextSelectableByMouse)
         ins.addWidget(q)
         wrap.addWidget(bubble,50)
-        wrap.addWidget(button("",self.edit_case,"icon","edit","Olguyu düzenle",16),0,Qt.AlignBottom)
+        wrap.addWidget(button("",self.edit_case,"icon","edit",tr("Olguyu düzenle","Edit case"),16),0,Qt.AlignBottom)
         self.cards.addLayout(wrap)
         head=box(None,True,gap=9)
         head.addWidget(mark(27))
-        heading=("En yakın tanılar" if self.top>1 else "En yakın tanı")
-        head.addWidget(label("Tüm ICD kodları" if self.unfiltered else heading,"semibold"))
+        heading=(tr("En yakın tanılar","Top matches") if self.top>1 else tr("En yakın tanı","Top match"))
+        head.addWidget(label(tr("Tüm ICD kodları","All ICD codes") if self.unfiltered else heading,"semibold"))
         head.addStretch()
         head.addWidget(label(MODELS[data['model_key']].label,"caption"))
-        self.copy=button("  Kopyala",self.copy_answer,"","copy","Gösterilen listeyi kopyala",15)
+        self.copy=button(tr("  Kopyala","  Copy"),self.copy_answer,"","copy",tr("Gösterilen listeyi kopyala","Copy visible results"),15)
         head.addWidget(self.copy)
         self.cards.addLayout(head)
         if self.unfiltered:
-            self.cards.addWidget(label("Filtre yok  ·  15.799 kayıt. Etiketli satırlar uygulamanın ek kod aramasından gelir. Morfoloji ve belirtiler tek başına tanı koydurmaz.","small",True))
+            self.cards.addWidget(label(tr("Filtre yok  ·  15.799 kayıt. Etiketli satırlar uygulamanın ek kod aramasından gelir. Morfoloji ve belirtiler tek başına tanı koydurmaz.","All codes  ·  15,799 entries. Badges mark additional search results. Morphology and symptoms alone do not establish a diagnosis."),"small",True))
         ranking=box(None,False,margins=(2,0,0,0),gap=4 if self.compact else 10)
         self.cards.addLayout(ranking)
         for i,d in enumerate(data["rows"][:self.top],1):
@@ -588,8 +666,8 @@ class Window(QMainWindow):
             title.setTextInteractionFlags(Qt.TextSelectableByMouse)
             r.addWidget(title,1)
             if "kind" in d:
-                badge=label(d["kind"],"chip")
-                badge.setToolTip("Uygulamanın ek kod araması")
+                badge=label(localize(d["kind"]),"chip")
+                badge.setToolTip(tr("Uygulamanın ek kod araması","Additional code search"))
                 r.addWidget(badge,0,Qt.AlignTop)
             if self.icd:
                 code=label(d["code"],"code")
@@ -600,14 +678,14 @@ class Window(QMainWindow):
                 ranking.addWidget(frame("line"))
         extra=[]
         if self.stats:
-            extra+=[backend_name(data["backend"]),f'{data["ms"]:.0f} ms',f'{data["tokens"]} token']
+            extra+=[backend_name(data["backend"]),f'{data["ms"]:.0f} ms',localize(f'{data["tokens"]} token')]
         if self.stats and "scope_ms" in data:
-            extra.append(f'Ek arama {data["scope_ms"]:.0f} ms')
+            extra.append(tr("Ek arama ","Additional search ")+f'{data["scope_ms"]:.0f} ms')
         if self.memory and data.get("peak_gib") is not None:
-            extra.append(("Tepe RAM %.2f GiB"%data["peak_gib"]).replace(".",","))
+            extra.append(tr(("Tepe RAM %.2f GiB"%data["peak_gib"]).replace(".",","),"Peak RAM %.2f GiB"%data["peak_gib"]))
         if extra:
             tip=label("   ·   ".join(extra),"small",True)
-            tip.setToolTip("Model yükleme hariç sıralama süresi ve motorun gözlenen en yüksek süreç belleği.")
+            tip.setToolTip(tr("Model yükleme hariç sıralama süresi ve motorun gözlenen en yüksek süreç belleği.","Ranking time excludes model loading. Peak RAM refers to the inference process."))
             self.cards.addWidget(tip)
         self.cards.addStretch()
 
@@ -618,6 +696,8 @@ class Window(QMainWindow):
         super().resizeEvent(event)
         if hasattr(self,"editor"):
             QTimer.singleShot(0,self.fit)
+            if self.demo_text is not None:
+                QTimer.singleShot(0,self.status_controls)
 
     def closeEvent(self,event):
         self.close_requested=True

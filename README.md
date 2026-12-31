@@ -1,18 +1,20 @@
 # TUSGPT-Decide
 
-**[Built with Bilge](https://bilge.gov.tr/license)** · Masaüstü uygulaması 1.2.2
+**[Built with Bilge](https://bilge.gov.tr/license)** · Masaüstü uygulaması 1.2.2 · [English quick start](docs/English.md)
 
 Türkçe bir olgu yazın. TUSGPT-Decide, ICD-10 kodlarını Türkçe başlıklarıyla sıralar. İlk görünümde beş aday gösterir. Her olguyu bilgisayarınızda bağımsız olarak işler.
 
 **Araştırma amaçlıdır.** Sıralama hastalık olasılığını göstermez. Uygulama klinik kullanım için doğrulanmamıştır. Yalnızca kurgusal olgularla deneyin.
 
-[Uygulamayı indir](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/tag/v1.2.2) · [Model seçimi](#model-seçimi) · [Doğrulama](docs/Dogrulama.md) · [Dosya özetleri](docs/SHA256SUMS)
+[Uygulamayı indir](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/tag/v1.2.2) · [GitHub Packages](#github-packages-ile-indirme) · [Model seçimi](#model-seçimi) · [Doğrulama](docs/Dogrulama.md) · [Dosya özetleri](docs/SHA256SUMS)
 
-![Kurgusal bir Türkçe olgu ve sıralanan ICD-10 adayları](docs/Ornek-sonuc.png)
+![İlk açılış, Hugging Face’ten indirme, doğrulama, olgu yazma, ayarlar ve Enter ile alınan üç sonuç](docs/TUSGPT-Decide.gif)
+
+*Kurgusal olgu, gerçek model çıktısı. İndirme kaldığı yerden sürdürüldü ve bekleme süreleri kısaltıldı.* [Hareketsiz sonuç ekranı](docs/Ornek-sonuc.png)
 
 ## Kurulum
 
-Aşağıdaki paketlerden **birini** indirin. Mac’in işlemci tipini bilmiyorsanız Universal paketini seçin. Python ve yerel çıkarım motorları pakete dahildir. Model ağırlıklarını ayrıca indirin veya önceden indirdiğiniz dosyayı seçin.
+Aşağıdaki paketlerden **birini** indirin. Mac’in işlemci tipini bilmiyorsanız Universal paketini seçin. Python ve yerel çıkarım motorları pakete dahildir. İlk açılışta **Modeli indir** ile Hugging Face’ten indirme ve kurulumu uygulamaya bırakabilirsiniz. Model depoları özelken [yetkili bir oturum](#özel-depolara-erişim) gerekir.
 
 | Sistem | İndir | Çalıştırma |
 |---|---|---|
@@ -32,10 +34,16 @@ Bu sürüm sınırları paket bileşenlerine ve kod yollarına dayanır. Fizikse
 
 ## İlk açılış
 
+Karşılama penceresinden **Türkçe** veya **English** seçin. Daha sonra **Ayarlar → Dil / Language** ile dili değiştirebilirsiniz. Seçim kaydedilir. Dil ayarı arayüzü değiştirir. Olguları Türkçe yazın. ICD başlıkları Türkçe gösterilir.
+
 1. Karşılama ekranında dört Reranker sürümünden birini seçin. **BF16** tam sürümdür. **Q4_K_M** en az disk alanı kaplar.
 2. Gerekirse **Konum** ile hedef klasörü değiştirin. **Modeli indir** seçeneği dosyayı indirir, doğrular ve açar. Uygulama uygun boyutta yerel bir dosya bulursa düğmede **Modeli aç** yazar.
 3. **Yerelde ara** ile seçtiğiniz sürümü model klasörlerinde ve önbellekte arayıp açabilirsiniz. Modeliniz başka bir klasördeyse **Dosya seç** ile gösterin. İndirmeyi ertelemek için **Sonra indireceğim** seçeneğini kullanın. Daha sonra **Ayarlar → Reranker modelleri** ile aynı seçeneklere ulaşabilirsiniz.
 4. Durum satırında **Hazır** göründüğünde **Örnek olgu** düğmesine basın ve **Enter** ile gönderin. **Shift + Enter** yeni satır açar.
+
+**Örnek olgu** 20 kurgusal metinden birini getirir. Göndermeden önce **Başka örnek** ile değiştirebilirsiniz. Her turda aynı örnek yalnızca bir kez görünür. Yeni tur önceki turun son olgusuyla başlamaz. Bir taslağı düzenlediğiniz anda örnek değiştirme düğmesi gizlenir.
+
+Örnekler, beklenen kodun sekiz sürümde de ilk sırada göründüğü olgular arasından özellikle seçildi. Bu gösterimden modelin genel doğruluğu hesaplanamaz. [Örneklerin seçimi ve test kapsamı](docs/Dogrulama.md#örnek-olgular)
 
 Dört Reranker sürümünde de varsayılan sınır, başlangıç belirteci dâhil **2.048 token**. Mevcut modellerinizi yeniden indirmeniz gerekmez. Sınır aşılırsa metin kesilmez. Uygulama metni kısaltmanızı ister.
 
@@ -66,6 +74,27 @@ Depolar gizliyken dosyaları yalnızca yetkili Hugging Face hesapları indirebil
 - **Uygulama içinden** indirmek için bilgisayarda Hugging Face komut satırı aracı kuruluysa terminalde `hf auth login` çalıştırın. Depoya okuma izni olan bir erişim anahtarı kullanın. Tarayıcı oturumu uygulamaya aktarılmaz. Anahtarı model adresine veya olgu alanına yazmayın.
 
 **Model yönetimi** ekranı sekiz sürümü birlikte gösterir. **Modeli yükle** ile yerel klasörleri tarayın. Eksik indirmeyi sürdürmek için aynı sürümü ve klasörü yeniden seçin. Sunucu destekliyorsa aktarım kaldığı yerden devam eder. Uygulama dosyanın boyutunu ve SHA-256 özetini kontrol eder. Aynı adlı mevcut bir dosyanın üzerine yazmaz.
+
+## GitHub Packages ile indirme
+
+[Tüm masaüstü paketleri](https://github.com/users/turkerbdonmez/packages/container/package/tusgpt-decide) [ORAS](https://oras.land/docs/installation/) ile de indirilebilir. Her etiket, Releases’teki uygulama arşivini ve o arşive ait `SHA256SUMS` dosyasını içerir. Uygulama masaüstünde çalışır. Docker gerekmez.
+
+Özel pakete erişim için `oras login ghcr.io` komutunu çalıştırın. GitHub kullanıcı adınızı ve parola isteminde [`read:packages` yetkili klasik erişim anahtarınızı](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry) girin. Mac için Universal paketini boş bir klasöre indirip doğrulamak üzere şu komutları kullanın.
+
+```sh
+oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-macos-universal
+shasum -a 256 -c SHA256SUMS
+```
+
+Diğer sistemler için `:` işaretinden sonraki etiketi değiştirin. Dosyayı açmadan önce [sürümdeki SHA-256 değerini](docs/SHA256SUMS) [kendi sisteminizde kontrol edin](docs/paket-kontrolu.txt).
+
+| Sistem | Etiket |
+|---|---|
+| macOS Universal | `v1.2.2-macos-universal` |
+| Mac · Apple Silicon | `v1.2.2-macos-arm64` |
+| Mac · Intel | `v1.2.2-macos-x86_64` |
+| Windows x64 | `v1.2.2-windows-x64` |
+| Linux x86_64 | `v1.2.2-linux-x86_64` |
 
 ## Hesaplama
 

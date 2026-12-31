@@ -8,6 +8,8 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFileDialog,
                                QProgressBar, QRadioButton, QScrollArea, QSizePolicy)
 
 from catalog import MODELS
+from dialogs import language_choice
+from ui_language import tr, localize
 import model_store as store
 from theme import box, button, frame, icon, label, mark, recolor
 
@@ -41,8 +43,8 @@ class ModelPicker(QDialog):
         self.items = [m for m in MODELS.values() if m.kind == family]
         self.folder = Path(self.prefs.value("download_dir", str(store.model_dir()), type=str))
         self.working = False
+        self._free_bytes, self._found = None, None
         self._start_revision = self.c.revision
-        self.setWindowTitle("Deneysel ayarlar" if self.experimental else "TUSGPT-Decide · Model seçimi")
         self.setMinimumSize(536, 380)
         bounds = parent.screen().availableGeometry()
         self.resize(min(648, bounds.width()-32), min(638, bounds.height()-68))
@@ -50,10 +52,10 @@ class ModelPicker(QDialog):
         top = box(horizontal=True, gap=11)
         top.addWidget(mark(42))
         title = box(gap=2)
-        title.addWidget(label("Deneysel ayarlar" if self.experimental else
-                              "TUSGPT-Decide’a hoş geldiniz" if welcome else "Reranker sürümleri", "head"))
-        title.addWidget(label("GGUF  ·  Bağımsız model" if self.experimental else
-                              "Reranker 1B  ·  Yerel sıralama", "secondary"))
+        self.heading = label("", "head")
+        self.subtitle = label("", "secondary")
+        title.addWidget(self.heading)
+        title.addWidget(self.subtitle)
         top.addLayout(title, 1)
         bilge = "https://bilge.gov.tr/license"
         top.addWidget(button("Built with Bilge  ↗", lambda: QDesktopServices.openUrl(QUrl(bilge)),
@@ -68,11 +70,8 @@ class ModelPicker(QDialog):
         body = box(wrapper, margins=(1, 0, 5, 0), gap=10)
         scroll.setWidget(wrapper)
         root.addWidget(scroll, 1)
-        lead = ("Bir GGUF sürümü seçin. Model açıldığında önceki model bellekten çıkarılır. "
-                "GGUF ve Reranker farklı sonuçlar verebilir." if self.experimental else
-                "Bir sürüm seçin. BF16 tam sürümdür. Küçük sürümler CPU testlerinde "
-                "daha az RAM kullandı ve daha yavaş çalıştı.")
-        body.addWidget(label(lead, "secondary", True))
+        self.lead = label("", "secondary", True)
+        body.addWidget(self.lead)
         self.group = QButtonGroup(self)
         self.choices, self.links = {}, {}
         self.grid = grid = QGridLayout()
@@ -82,38 +81,35 @@ class ModelPicker(QDialog):
         grid.setColumnStretch(1, 1)
         grid.setColumnStretch(2, 1)
         grid.setColumnStretch(3, 1)
-        for col, name in enumerate(("Sürüm", "Dosya", "Ort. RAM¹", "Kaynak")):
-            heading = label(name, "caption")
+        for col in range(4):
+            heading = label("", "caption")
             heading.setContentsMargins(12, 3, 0, 3)
             grid.addWidget(heading, 0, col)
         for i, model in enumerate(self.items, 1):
-            name = ("FP16" if model.key == "f16" else model.precision) + ("  ·  Tam" if i == 1 else "")
-            radio = QRadioButton(name)
+            radio = QRadioButton()
             radio.setCursor(Qt.PointingHandCursor)
-            radio.setAccessibleName(f"{model.label}, dosya {model.disk}, ortalama RAM {model.ram}")
             self.group.addButton(radio, i-1)
             self.choices[model.key] = radio
-            link = button("HF  ↗", lambda m=model: self.view_file(m), "attribution",
-                          tip=f"Hugging Face’te {model.name} dosyasını görüntüle")
+            link = button("HF  ↗", lambda m=model: self.view_file(m), "attribution")
             self.links[model.key] = link
-            widgets = [radio, label(model.disk), label(model.ram), link]
+            widgets = [radio, label(""), label(""), link]
             for j, w in enumerate(widgets):
                 w.setMinimumHeight(41)
                 w.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
                 grid.addWidget(w, i, j)
         body.addLayout(grid)
         self.group.idToggled.connect(lambda i, on: self.selection_changed() if on else None)
-        body.addWidget(label("¹ Üç kısa örnekte CPU işleminin ortalama tepe belleği. İşletim sistemi, "
-                             "uzun metinler ve ekran kartı için ek bellek gerekebilir.", "small", True))
-        self.address = button("", self.view_repo, "attribution", tip="Hugging Face deposunu aç")
+        self.footnote = label("", "small", True)
+        body.addWidget(self.footnote)
+        self.address = button("", self.view_repo, "attribution")
         self.address.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         repo = box(horizontal=True, gap=5)
         repo.addWidget(self.address, 1)
-        self.copy_url = button("", self.copy_link, "icon", "copy", "Seçili dosyanın indirme bağlantısını kopyala")
+        self.copy_url = button("", self.copy_link, "icon", "copy")
         repo.addWidget(self.copy_url)
         body.addLayout(repo)
         pathrow = box(horizontal=True, gap=8)
-        self.location = button("Konum", self.change_folder, "outline", "folder")
+        self.location = button("", self.change_folder, "outline", "folder")
         pathrow.addWidget(self.location)
         self.target = label("", "small")
         self.target.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
@@ -121,8 +117,7 @@ class ModelPicker(QDialog):
         self.free = label("", "caption")
         pathrow.addWidget(self.free)
         body.addLayout(pathrow)
-        self.search = button("Yerelde ara", self.search_local, "outline",
-                             tip="Seçili sürümü yerel model klasörlerinde ara, doğrula ve aç")
+        self.search = button("", self.search_local, "outline")
         statusrow = box(horizontal=True, gap=12)
         self.status = label("", "small", True)
         self.status.setTextFormat(Qt.PlainText)
@@ -138,12 +133,16 @@ class ModelPicker(QDialog):
         body.addStretch()
         root.addWidget(frame("line"))
         buttons = box(horizontal=True, gap=8)
-        self.skip = button("Sonra indireceğim" if welcome else "Kapat", self.reject)
+        self.skip = button("", self.reject)
         buttons.addWidget(self.skip)
+        if welcome:
+            self.language = language_choice(parent.language)
+            self.language.currentIndexChanged.connect(self._change_language)
+            buttons.addWidget(self.language)
         buttons.addStretch()
-        self.local = button("Dosya seç", self.browse, "outline", "folder")
+        self.local = button("", self.browse, "outline", "folder")
         buttons.addWidget(self.local)
-        self.download = button("Modeli indir", self.use, "solid", "download")
+        self.download = button("", self.use, "solid", "download")
         self.download.setDefault(True)
         buttons.addWidget(self.download)
         root.addLayout(buttons)
@@ -152,8 +151,83 @@ class ModelPicker(QDialog):
         current = self.c.requested if self.c.stage in self.c.BUSY else self.c.model
         key = current.key if current.kind == family else self.items[0].key
         recolor(self, self.colors)
+        self._translate()
         self.choices[key].setChecked(True)
         self.refresh()
+
+    def _change_language(self, *_):
+        # Keep the current file, selection, progress and transfer signal connections.
+        self.parent().set_language(self.language.currentData())
+        self._translate()
+        self.refresh()
+
+    def _translate(self):
+        experimental = tr("Deneysel ayarlar", "Experimental")
+        self.setWindowTitle(experimental if self.experimental else
+                            tr("TUSGPT-Decide · Model seçimi", "TUSGPT-Decide · Choose a model"))
+        self.heading.setText(experimental if self.experimental else
+                             tr("TUSGPT-Decide’a hoş geldiniz", "Welcome to TUSGPT-Decide") if self.welcome else
+                             tr("Reranker sürümleri", "Reranker models"))
+        self.subtitle.setText(tr("GGUF  ·  Bağımsız model", "GGUF  ·  Standalone model") if self.experimental else
+                              tr("Reranker 1B  ·  Yerel sıralama", "Reranker 1B  ·  Local ranking"))
+        self.lead.setText(tr(
+            "Bir GGUF sürümü seçin. Model açıldığında önceki model bellekten çıkarılır. "
+            "GGUF ve Reranker farklı sonuçlar verebilir.",
+            "Choose a GGUF model. Loading it unloads the previous model. "
+            "GGUF and Reranker may return different results.") if self.experimental else tr(
+            "Bir sürüm seçin. BF16 tam sürümdür. Küçük sürümler CPU testlerinde "
+            "daha az RAM kullandı ve daha yavaş çalıştı.",
+            "Choose a model. BF16 is the full version. Smaller versions used less RAM "
+            "and ran more slowly in CPU tests."))
+        headers = (tr("Sürüm", "Version"), tr("Dosya", "File"), tr("Ort. RAM¹", "Avg. RAM¹"), tr("Kaynak", "Source"))
+        for col, text in enumerate(headers):
+            self.grid.itemAtPosition(0, col).widget().setText(text)
+        for i, model in enumerate(self.items, 1):
+            name = "FP16" if model.key == "f16" else model.precision
+            radio = self.choices[model.key]
+            radio.setText(name + (tr("  ·  Tam", "  ·  Full") if i == 1 else ""))
+            disk, ram = localize(model.disk), localize(model.ram)
+            radio.setAccessibleName(tr(f"{model.label}, dosya {disk}, ortalama RAM {ram}",
+                                       f"{model.label}, file {disk}, average RAM {ram}"))
+            self.grid.itemAtPosition(i, 1).widget().setText(disk)
+            self.grid.itemAtPosition(i, 2).widget().setText(ram)
+            link = self.links[model.key]
+            tip = tr(f"Hugging Face’te {model.name} dosyasını görüntüle", f"View {model.name} on Hugging Face")
+            link.setToolTip(tip)
+            link.setAccessibleName(tip)
+        self.footnote.setText(tr(
+            "¹ Üç kısa örnekte CPU işleminin ortalama tepe belleği. İşletim sistemi, "
+            "uzun metinler ve ekran kartı için ek bellek gerekebilir.",
+            "¹ Average peak memory during CPU inference on three short cases. "
+            "The operating system, longer inputs and GPU may require additional memory."))
+        tip = tr("Hugging Face deposunu aç", "Open the Hugging Face repository")
+        self.address.setToolTip(tip)
+        self.address.setAccessibleName(tip)
+        self.copy_url.setAccessibleName(tr("Seçili dosyanın indirme bağlantısını kopyala",
+                                           "Copy the selected file’s download link"))
+        self.location.setText(tr("Konum", "Location"))
+        self.local.setText(tr("Dosya seç", "Choose file"))
+        self.search.setText(tr("Yerelde ara", "Search locally"))
+        tip = tr("Seçili sürümü yerel model klasörlerinde ara, doğrula ve aç",
+                 "Find the selected model in local folders, verify it and open it")
+        self.search.setToolTip(tip)
+        self.search.setAccessibleName(tip)
+        self._download_labels()
+
+    def _download_labels(self):
+        # During an active transfer the source may be unavailable. Reuse the
+        # last known values rather than probing storage on every progress tick.
+        space, found = self._free_bytes, self._found
+        self.free.setText("" if space is None else tr(f"{space/1e9:.1f} GB boş".replace(".", ","),
+                                                       f"{space/1e9:.1f} GB free"))
+        self.download.setText(tr("Modeli aç", "Open model") if found else
+                              tr("İndir ve çalıştır", "Download and run") if self.experimental else
+                              tr("Modeli indir", "Download model"))
+        if self.group.checkedId() >= 0:
+            m = self.spec
+            self.download.setToolTip(str(found) if found else
+                                     tr("Özel indirme kaynağı", "Custom download source")
+                                     if store.default_url(m) != m.url else m.url)
 
     @property
     def spec(self):
@@ -168,7 +242,7 @@ class ModelPicker(QDialog):
     def copy_link(self):
         QApplication.clipboard().setText(self.spec.url)
         if self.c.stage not in self.c.BUSY:
-            self.status.setText("Seçili dosyanın indirme bağlantısı kopyalandı.")
+            self.status.setText(tr("Seçili dosyanın indirme bağlantısı kopyalandı.", "Download link copied."))
 
     def selection_changed(self):
         for i, model in enumerate(self.items, 1):
@@ -203,7 +277,7 @@ class ModelPicker(QDialog):
 
     def error(self, message):
         self.working = False
-        self.status.setText(message)
+        self.status.setText(localize(message))
 
     def _folder_label(self):
         self.target.setToolTip(str(self.folder))
@@ -222,10 +296,10 @@ class ModelPicker(QDialog):
             b.setEnabled(not busy)
         self.download.setEnabled(not busy)
         self.bar.setVisible(busy)
-        self.skip.setText(("Durdur" if self.working else "Kapat") if busy else
-                          "Sonra indireceğim" if self.welcome else "Kapat")
+        self.skip.setText((tr("Durdur", "Stop") if self.working else tr("Kapat", "Close")) if busy else
+                          tr("Sonra indireceğim", "Download later") if self.welcome else tr("Kapat", "Close"))
         if busy:
-            self.status.setText(self.c.detail)
+            self.status.setText(localize(self.c.detail))
             self.bar.setRange(0, 100 if self.c.progress >= 0 else 0)
             self.bar.setValue(max(0, self.c.progress))
             return
@@ -235,26 +309,24 @@ class ModelPicker(QDialog):
             return
         self.working = False
         self._folder_label()
-        space = _disk_free(self.folder)
-        self.free.setText("" if space is None else f"{space/1e9:.1f} GB boş".replace(".", ","))
-        found = self._candidate()
-        self.download.setText("Modeli aç" if found else "İndir ve çalıştır" if self.experimental else "Modeli indir")
+        space = self._free_bytes = _disk_free(self.folder)
+        found = self._found = self._candidate()
+        self._download_labels()
         self.download.setIcon(icon("folder" if found else "download", "#ffffff"))
-        self.download.setToolTip(str(found) if found else "Özel indirme kaynağı" if store.default_url(m) != m.url else m.url)
         self.search.setVisible(not found)
         can_fit = space is None or space >= m.size + 8*1024**2 or store.has_partial(self.folder, m)
         self.download.setEnabled(bool(found) or can_fit)
         if self.c.stage == "error" and self.c.requested == m:
-            self.status.setText(self.c.detail)
+            self.status.setText(localize(self.c.detail))
         elif self.c.stage == "missing" and self.c.requested == m and not found:
-            self.status.setText(self.c.detail + (" İndirmeyi başlatabilir veya dosya seçebilirsiniz." if can_fit else " İndirme için boş alanı olan bir konum seçin."))
+            self.status.setText(localize(self.c.detail) + (tr(" İndirmeyi başlatabilir veya dosya seçebilirsiniz.", " Start a download or choose a file.") if can_fit else tr(" İndirme için boş alanı olan bir konum seçin.", " Choose a location with enough free space.")))
         elif found:
-            self.status.setText("Yerel dosya bulundu. Açmadan önce SHA-256 doğrulaması yapılacak.")
+            self.status.setText(tr("Yerel dosya bulundu. Açmadan önce SHA-256 doğrulaması yapılacak.", "Local file found. The app will verify its SHA-256 checksum before opening it."))
         elif not can_fit:
-            self.status.setText("Boş alan yetersiz. Konum düğmesinden başka bir klasör veya disk seçin.")
+            self.status.setText(tr("Boş alan yetersiz. Konum düğmesinden başka bir klasör veya disk seçin.", "Not enough free space. Select Location to choose another folder or drive."))
             self.download.setEnabled(False)
         else:
-            self.status.setText("İndirme sonrası dosya doğrulanıp açılır. Özel depolarda yetkili Hugging Face oturumu gerekir.")
+            self.status.setText(tr("İndirme sonrası dosya doğrulanıp açılır. Özel depolarda yetkili Hugging Face oturumu gerekir.", "The app verifies and opens the downloaded file. Private repositories require an authorized Hugging Face session."))
 
     def use(self):
         if self.c.stage in self.c.BUSY:
@@ -274,7 +346,7 @@ class ModelPicker(QDialog):
             self.c.scan(self.spec.key)
 
     def browse(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Yerel model dosyasını seçin", str(self.folder),
+        path, _ = QFileDialog.getOpenFileName(self, tr("Yerel model dosyasını seçin", "Choose a local model file"), str(self.folder),
                                               "GGUF (*.gguf *.GGUF)")
         if path:
             self._start_revision = self.c.revision
@@ -282,7 +354,7 @@ class ModelPicker(QDialog):
             self.c.transfer("verify", Path(path))
 
     def change_folder(self):
-        path = QFileDialog.getExistingDirectory(self, "İndirme klasörü", str(self.folder))
+        path = QFileDialog.getExistingDirectory(self, tr("İndirme klasörü", "Download folder"), str(self.folder))
         if path:
             self.folder = Path(path)
             self.refresh()

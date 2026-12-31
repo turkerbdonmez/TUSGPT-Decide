@@ -8,7 +8,7 @@ Bu belge model dosyalarının bütünlüğü, çalışma belleği ve masaüstü 
 
 - macOS 27.2.1 üzerinde Apple Silicon paketi ve Rosetta ile Intel paketi sınandı. Universal paketinde Reranker BF16 ve Direct Q4_K_M aynı kurgusal olguyu her iki mimaride de işledi. Dört çalıştırma da on ayrı kod döndürdü. Arayüzde beş ve on aday görünümü, ICD kodu gösterimi, ek arama ve oturum geçmişi denetlendi.
 - Çalıştırılabilir dosyaların mimarisi ve asgari sistem sürümleri incelendi. Intel’de macOS 12.0, Apple Silicon’da 12.3 hedeflenir. Direct sunucusu 13.3, Apple Silicon MLX kitaplıkları 14.0 gerektirir. Daha eski sistemlerde bu bileşenlerin yüklenmesi engellenir.
-- 86 otomatik test ve arayüz denemesi geçti. Dört Reranker modeli ve Direct Q4_K_M ile gerçek yerel çıkarım yapıldı. Katalogdaki sekiz Hugging Face dosyasının boyutları ve özetleri depo kayıtlarıyla eşleşti. Yetkili oturumla her dosyadan küçük bir bölüm indirildi.
+- 93 otomatik test ve arayüz denemesi geçti. Dört Reranker ve dört Direct GGUF sürümüyle gerçek yerel çıkarım yapıldı. Katalogdaki sekiz Hugging Face dosyasının boyutları ve özetleri depo kayıtlarıyla eşleşti. Yetkili oturumla her dosyadan küçük bir bölüm indirildi.
 - Windows ve Linux arşivlerinin dosya yapısı, ikili mimarileri ve bağımlılıkları denetlendi. Fiziksel Intel Mac, eski macOS sürümleri, Windows, Linux veya ARM64 Windows bilgisayarlarda çalıştırma testi yapılmadı. Donanım seçim testleri gerçek donanım ölçümü sağlamaz.
 - Platform hedefleri için [Qt 6.9 sistemleri](https://doc.qt.io/archives/qt-6.9/supported-platforms.html), [Windows 11 ARM emülasyonu](https://learn.microsoft.com/en-us/windows/arm/apps-on-arm-x86-emulation) ve [Prism işlemci özellikleri](https://learn.microsoft.com/en-us/windows/arm/apps-on-arm-program-compat-troubleshooter) esas alındı.
 
@@ -81,11 +81,21 @@ Direct sunucusu yalnızca `127.0.0.1` üzerinde rastgele bir bağlantı noktası
 
 Kapsamı değiştirmek bağımsız GGUF’un çıktı sözlüğünü değiştirmez. Uygulamada genişletilen listenin ayrı bir doğrulama çalışmasına ihtiyacı vardır. Varsayılan ölçümler bu seçeneğin başarısını belgelemez.
 
+## Örnek olgular
+
+41 kurgusal Türkçe olgunun her birine, çıkarımdan önce bir hedef ICD kodu atandı. Mac’te varsayılan filtre ile her sürümün verdiği ilk kod hedefle tam eşleştiğinde o olgu seçime uygun sayıldı. Sekiz sürümün ortak kümesindeki 32 olgudan farklı klinik alanları kapsayan 20 olgu seçildi. Seçilen 20 örneği her sürümde hem CPU hem Metal ile çalıştırdık. Hedef kod 320 çalıştırmanın tamamında ilk sıradaydı. Ayrıca Metal ile 160 arayüz gönderiminde Türkçe ve İngilizce arasında geçişi denetledik. Bunlar yalnızca uygulamanın işleyişini göstermek içindir. Sonuçlara göre seçildikleri için bağımsız değerlendirme veya klinik doğrulama amacıyla kullanılamazlar.
+
+Uygulama yalnızca [olgu metinlerini](../demo_cases.py) içerir. Hedef kodları içeren [denetim betiği](../tests/demo_inference.py) model yanıtını değiştirmez. Betik, verilen her modelde olguları arayüzden rastgele getirir, Türkçe ve İngilizce arasında geçiş yapar, Enter ile gönderir ve ilk sonucu denetler. Genişletilmiş arama kapalıdır. Farklı donanım ve çalışma zamanı sürümleri sonuçları etkileyebilir.
+
+İndirme ve ilk açılış denemesinde yetkili Hugging Face oturumuyla yarım kalmış Reranker Q4_K_M aktarımına devam edildi. Uygulama tüm dosyanın SHA-256 özetini kontrol etti, modeli açtı ve sonraki başlatmada kaydedilen konumu kullandı.
+
 ## Yazılım kontrollerini tekrar çalıştırma
 
 Python 3.12 ile bağımlılıkları kurulmuş bir ortamda, uygulama kaynak klasöründen çalıştırın.
 
 ```sh
+python -IB tests/test_demo_language.py -q
+python -IB tests/test_picker.py -q
 python -IB tests/test_store.py -q
 python -IB tests/test_hardware_routing.py -q
 python -IB tests/test_windows_gpu.py -q
@@ -98,6 +108,12 @@ python -IB tests/test_scope.py -q
 İsteğe bağlı gerçek model testleri için `TUSGPT_TEST_RERANKER_DIR` değişkenini dört Reranker dosyasını içeren klasöre, `TUSGPT_TEST_MODEL` değişkenini bir Direct dosyasına ayarlayın. DirectML karşılaştırması `TUSGPT_TEST_RERANKER` ile bir Reranker dosyası ve ONNX bağımlılıkları gerektirir. Windows’ta gerçek DirectML denemesi için `TUSGPT_TEST_DIRECTML=1` ve gerekirse `TUSGPT_TEST_ADAPTER` kullanılır. Eksik donanım veya dosya nedeniyle atlanan testler başarı olarak sayılmamalıdır.
 
 İki aile arasında geçişi sınamak için `python -IB tests/switch_models.py` komutuna sırasıyla doğrulanmış Reranker ve Direct dosyalarının yollarını ekleyin. [Reranker motorunun test kaydı](../engine/TEST.md) önceki ölçümlerin ayrıntılarını içerir.
+
+Gerçek arayüz ve model denetimini başlatmak için kaynak klasöründen çalıştırın. Birden fazla yerel dosya yolu verebilirsiniz. Direct için uygulamayla uyumlu llama.cpp sunucusunu kullanın.
+
+```sh
+python -IB tests/demo_inference.py /path/to/TUSGPT-Decide-Reranker-BF16.gguf
+```
 
 ## Arayüz örnekleri
 

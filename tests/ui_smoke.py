@@ -7,7 +7,7 @@ os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
 from PySide6.QtCore import QSettings,Qt,QTimer
 from PySide6.QtWidgets import QApplication,QDialog,QLabel
 from PySide6.QtTest import QTest
-from desktop import Window,formatted,EXAMPLE
+from desktop import Window,formatted,EXAMPLES
 from dialogs import Options,Models
 
 app=QApplication([])
@@ -37,11 +37,13 @@ try:
     shot(d,"models")
     d.close()
     w.example.click()
+    example=w.editor.toPlainText()
+    assert example in EXAMPLES
     wait(lambda:w.n>0)
     assert w.send.isEnabled()
     QTest.keyClick(w.editor,Qt.Key_Return)
     wait(lambda:w.session is not None)
-    assert w.session["text"]==EXAMPLE and len(w.session["result"]["rows"])==10
+    assert w.session["text"]==example and len(w.session["result"]["rows"])==10
     print(w.session["result"]["rows"][0],w.session["result"]["ms"])
     shot(w,"answer")
     w.copy.click()
@@ -70,9 +72,9 @@ try:
     w.submit()
     wait(lambda:len(w.sessions)==2)
     w.history.setCurrentRow(1)
-    assert w.session['text']==EXAMPLE
+    assert w.session['text']==example
     w.edit_case()
-    assert w.editor.toPlainText()==EXAMPLE
+    assert w.editor.toPlainText()==example
     w.clear_btn.setEnabled(True)
     w.c.cancel()
     wait(lambda:w.c.stage=="idle")
@@ -81,7 +83,7 @@ try:
     wait(lambda:w.c.stage=="ready")
     w.close()
     prefs.sync()
-    assert EXAMPLE[:10] not in Path(prefs.fileName()).read_text()
+    assert example[:24] not in Path(prefs.fileName()).read_text()
     print("UI PASS")
 finally:
     w.close()

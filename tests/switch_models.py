@@ -9,7 +9,7 @@ os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from PySide6.QtCore import QSettings,Qt
 from PySide6.QtWidgets import QApplication,QLabel
 from PySide6.QtTest import QTest
-from desktop import Window,EXAMPLE,formatted
+from desktop import Window,EXAMPLES,formatted
 from dialogs import Models
 import model_store as store
 
@@ -48,6 +48,8 @@ def run(first,second,work):
         assert w.c.limit==2048
         save('home')
         w.example.click()
+        first_example=w.editor.toPlainText()
+        assert first_example in EXAMPLES
         wait(lambda:w.n>0)
         w.send.click()
         wait(lambda:len(w.sessions)==1)
@@ -85,9 +87,11 @@ def run(first,second,work):
         w.new()
         save('gguf-home')
         w.example.click()
+        example=w.editor.toPlainText()
+        assert example in EXAMPLES and example!=first_example
         w.send.click()
         wait(lambda:len(w.sessions)==2)
-        assert w.session['text']==EXAMPLE
+        assert w.session['text']==example
         assert w.session['result']['model_key']==expected[1].key
         save('answer')
         for k in [1,5,10]:
