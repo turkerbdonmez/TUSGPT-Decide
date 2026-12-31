@@ -1,4 +1,4 @@
-TUSGPT-Decide · Linux x86_64 · 1.2.2
+TUSGPT-Decide · Linux x86_64 · 1.2.3
 
 1. Arşivi ev dizininizde bir klasöre çıkarın. Çalıştırılabilir dosya izinlerini ve sembolik bağlantıları koruyun.
 2. TUSGPT-Decide klasöründe TUSGPT-Decide dosyasını çalıştırın. Dosya yöneticisi betikleri metin olarak açıyorsa bu klasörde bir terminalden ./TUSGPT-Decide komutunu kullanın.

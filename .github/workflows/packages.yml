@@ -8,7 +8,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: desktop-packages-v1.2.2
+  group: desktop-packages
   cancel-in-progress: false
 
 jobs:
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      RELEASE: v1.2.2
+      RELEASE: v1.2.3
       REGISTRY_PATH: ghcr.io/turkerbdonmez/tusgpt-decide
       PACKAGE_API: users/turkerbdonmez/packages/container/tusgpt-decide
     steps:
@@ -76,9 +76,8 @@ jobs:
           gh api "$PACKAGE_API" > package.json
           package_check
           jq '{visibility,html_url,repository:.repository.full_name,version_count}' package.json
-          gh api "$PACKAGE_API/versions" > versions.json
-          jq -e 'any(.[]; .name == "sha256:c223578ce2ea5df991fab8344b181ce7ad478e4b5898dc2e7a520b3b9b83a320" and
-                 .metadata.container.tags == ["v1.2.2-linux-x86_64"])' versions.json > /dev/null
+          gh api --paginate --slurp "$PACKAGE_API/versions?per_page=100" | jq 'add' > versions.json
+          jq -e 'type == "array"' versions.json > /dev/null
 
           export DOCKER_CONFIG="$RUNNER_TEMP/desktop-registry"
           mkdir -m 700 -p "$DOCKER_CONFIG"
@@ -115,10 +114,11 @@ jobs:
             )
             oras manifest fetch "$ref" > manifest.json
             jq -e --arg src "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-              --arg rev "$revision" --arg file "$file" \
+              --arg rev "$revision" --arg file "$file" --arg tag "$tag" \
               --arg sum "sha256:$(sha256sum "publish/$file" | cut -d ' ' -f1)" \
               '.annotations["org.opencontainers.image.source"] == $src and
                .annotations["org.opencontainers.image.revision"] == $rev and
+               .annotations["org.opencontainers.image.version"] == $tag and
                (.layers | length == 2 and any(.[]; .annotations["org.opencontainers.image.title"] == $file and .digest == $sum))' manifest.json >/dev/null
             oras pull --output "download/$tag" "$ref"
             cmp publish/SHA256SUMS "download/$tag/SHA256SUMS"

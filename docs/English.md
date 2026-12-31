@@ -1,6 +1,6 @@
 # TUSGPT-Decide for desktop
 
-[Built with Bilge](https://bilge.gov.tr/license) · [Türkçe](../README.md) · [Downloads](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/tag/v1.2.2) · [SHA-256 checksums](SHA256SUMS)
+[Built with Bilge](https://bilge.gov.tr/license) · [Türkçe](../README.md) · [Downloads](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/tag/v1.2.3) · [SHA-256 checksums](SHA256SUMS)
 
 <p align="center">
   <a href="https://huggingface.co/turkerberkdonmez/TUSGPT-Decide-Reranker#english"><img src="links/reranker.svg" width="32%" alt="Reranker · Hugging Face"></a>
@@ -23,13 +23,13 @@ Download the archive that matches your computer. Compare the file's SHA-256 dige
 
 | Platform | Archive | First launch |
 |---|---|---|
-| Mac | [Universal ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-macOS-Universal.zip) | Extract and move the app to Applications. It selects the native architecture. |
-| Apple Silicon, macOS 12.3+ | [arm64 ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-macOS-arm64.zip) | A smaller download for Apple Silicon. |
-| Intel Mac, macOS 12.0+ | [x86_64 ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-macOS-x86_64.zip) | A smaller download for Intel hardware. |
-| Windows 10 1809+ or Windows 11 x64 | [Windows ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-Windows-x64.zip) | Extract the entire folder and open TUSGPT-Decide.exe. |
-| Linux x86_64 | [Linux tar.gz](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-Linux-x86_64.tar.gz) | Preserve file permissions and links. Run ./TUSGPT-Decide from the extracted folder. |
+| Mac | [Universal ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-macOS-Universal.zip) | Extract and move the app to Applications. It selects the native architecture. |
+| Apple Silicon, macOS 12.3+ | [arm64 ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-macOS-arm64.zip) | A smaller download for Apple Silicon. |
+| Intel Mac, macOS 12.0+ | [x86_64 ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-macOS-x86_64.zip) | A smaller download for Intel hardware. |
+| Windows 10 1809+ or Windows 11 x64 | [Windows ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-Windows-x64.zip) | Extract the entire folder and open TUSGPT-Decide.exe. |
+| Linux x86_64 | [Linux tar.gz](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-Linux-x86_64.tar.gz) | Preserve file permissions and links. Run ./TUSGPT-Decide from the extracted folder. |
 
-The Mac packages use ad hoc signing without Apple notarization. The Windows launcher is unsigned. These platform targets reflect the packaged dependencies. Tests ran on an Apple Silicon Mac, with Rosetta for the Intel build. The [Windows Server 2022 and Ubuntu 24.04 checks](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/runs/52943680244) ran the downloaded packages’ Qt interfaces with the bundled interpreters in offscreen mode. Physical Intel Macs, older macOS versions, desktop Windows versions, and model inference on Windows or Linux still need testing. Direct requires macOS 13.3 or newer, and MLX requires macOS 14 or newer on Apple Silicon. On Linux, Reranker targets glibc 2.28 or newer. Direct requires glibc 2.34 or newer, GLIBCXX_3.4.30 and OpenSSL 3.
+The Mac packages use ad hoc signing without Apple notarization. The Windows launcher is unsigned. These platform targets reflect the packaged dependencies. Tests ran on an Apple Silicon Mac, with Rosetta for the Intel build. The [Windows Server 2022 and Ubuntu 24.04 checks](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/workflows/portable.yml) exercise the packaged Qt interfaces, including the dropdowns and result count controls, in offscreen mode. Physical Intel Macs, older macOS versions, desktop Windows versions, and model inference on Windows or Linux still need testing. Direct requires macOS 13.3 or newer, and MLX requires macOS 14 or newer on Apple Silicon. On Linux, Reranker targets glibc 2.28 or newer. Direct requires glibc 2.34 or newer, GLIBCXX_3.4.30 and OpenSSL 3.
 
 If the Qt runtime reports a missing graphics library on Ubuntu 24.04, install the system dependencies used in the package test.
 
@@ -37,7 +37,7 @@ If the Qt runtime reports a missing graphics library on Ubuntu 24.04, install th
 sudo apt-get install libegl1 libgl1 libxkbcommon-x11-0 libx11-xcb1 libxcb-cursor0 libgomp1
 ```
 
-Alternatively, download the archives from [GitHub Packages](https://github.com/users/turkerbdonmez/packages/container/package/tusgpt-decide). Each [platform command](../README.md#github-packages-ile-indirme) uses [ORAS](https://oras.land/docs/installation/) to retrieve one application archive and its checksum file. Private package downloads require a GitHub account with package access. Sign in with `oras login ghcr.io` using a classic personal access token with the `read:packages` scope at the password prompt. For browser downloads, use [Releases](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/tag/v1.2.2).
+Alternatively, download the archives from [GitHub Packages](https://github.com/users/turkerbdonmez/packages/container/package/tusgpt-decide). Each [platform command](../README.md#github-packages-ile-indirme) uses [ORAS](https://oras.land/docs/installation/) to retrieve one application archive and its checksum file. Private package downloads require a GitHub account with package access. Sign in with `oras login ghcr.io` using a classic personal access token with the `read:packages` scope at the password prompt. For browser downloads, use [Releases](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/tag/v1.2.3).
 
 ## Choose a model
 

@@ -1,4 +1,4 @@
-TUSGPT-Decide 1.2.2 · Dağıtım paketini kontrol etme
+TUSGPT-Decide 1.2.3 · Dağıtım paketini kontrol etme
 
 İndirdiğiniz arşivin SHA-256 özetini aynı sürümle sağlanan güvenilir SHA256SUMS kaydındaki ilgili satırla karşılaştırın. Arşiv adları farklı sürümlerde aynı kalabilir. Dosya adını ve sürümü birlikte kontrol edin.
 

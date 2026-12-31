@@ -3,11 +3,11 @@ import os, sys, platform
 from pathlib import Path
 from PySide6.QtCore import Qt, QRectF, QSize, QUrl
 from PySide6.QtGui import QPainter, QColor, QDesktopServices
-from PySide6.QtWidgets import (QDialog, QCheckBox, QSpinBox, QComboBox, QLineEdit,
+from PySide6.QtWidgets import (QDialog, QCheckBox, QLineEdit,
                                QFileDialog, QProgressBar, QDialogButtonBox, QWidget)
 import model_store as store
 from ui_language import tr, localize
-from theme import label, button, box, frame, mark, recolor
+from theme import label, button, box, frame, mark, recolor, SelectBox, CountBox
 
 def row(parent):
     r=box(None,True,gap=8)
@@ -18,7 +18,7 @@ def pref(settings,key,default):
     return settings.value(key,default,type=type(default))
 
 def language_choice(current):
-    choice=QComboBox()
+    choice=SelectBox()
     choice.setAccessibleName("Dil / Language")
     choice.setToolTip("Dil / Language")
     choice.addItem("Türkçe","tr")
@@ -79,7 +79,7 @@ class Options(QDialog):
         r=row(l)
         r.addWidget(label(tr("Sonuç sayısı","Number of results")))
         r.addStretch()
-        self.n=QSpinBox()
+        self.n=CountBox()
         self.n.setRange(1,10)
         self.n.setFixedWidth(85)
         self.n.setValue(parent.top)
@@ -147,7 +147,7 @@ class Models(QDialog):
         plate=frame("panel")
         L=box(plate,margins=(15,14,15,14),gap=10)
         r=row(L)
-        self.edition=QComboBox()
+        self.edition=SelectBox()
         self.edition.setAccessibleName(tr("Model sürümü","Model version"))
         for key,m in store.MODELS.items():
             self.edition.addItem(m.label + (tr("  (Deneysel)","  (Experimental)") if m.kind=="gguf" else ""),key)
@@ -173,7 +173,7 @@ class Models(QDialog):
         r.addStretch()
         r.addWidget(self.stop)
         l.addWidget(plate)
-        self.choice=QComboBox(self)
+        self.choice=SelectBox(self)
         self.choice.hide()
         windows=sys.platform=="win32"
         self.backend_pref="windows_backend" if windows else "backend"

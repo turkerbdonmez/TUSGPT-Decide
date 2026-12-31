@@ -106,7 +106,7 @@ def run():
     from PySide6.QtCore import QCoreApplication
     from desktop import Window
     QCoreApplication.setApplicationName("TUSGPT-Decide")
-    QCoreApplication.setApplicationVersion("1.2.2")
+    QCoreApplication.setApplicationVersion("1.2.3")
     QCoreApplication.setOrganizationName("TUSGPT")
     QCoreApplication.setOrganizationDomain("tusgpt.local")
     from PySide6.QtGui import QIcon

@@ -1,4 +1,4 @@
-TUSGPT-Decide · Windows x64 · 1.2.2
+TUSGPT-Decide · Windows x64 · 1.2.3
 
 Windows uyumluluğu
 

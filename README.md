@@ -1,6 +1,6 @@
 # TUSGPT-Decide
 
-**[Built with Bilge](https://bilge.gov.tr/license)** · Masaüstü uygulaması 1.2.2 · [English quick start](docs/English.md)
+**[Built with Bilge](https://bilge.gov.tr/license)** · Masaüstü uygulaması 1.2.3 · [English quick start](docs/English.md)
 
 <p align="center">
   <a href="https://huggingface.co/turkerberkdonmez/TUSGPT-Decide-Reranker"><img src="docs/links/reranker.svg" width="32%" alt="Reranker · Hugging Face"></a>
@@ -15,7 +15,7 @@ Türkçe bir olgu yazın. TUSGPT-Decide, ICD-10 kodlarını Türkçe başlıklar
 
 **Araştırma amaçlıdır.** Sıralama hastalık olasılığını göstermez. Uygulama klinik kullanım için doğrulanmamıştır. Yalnızca kurgusal olgularla deneyin.
 
-[Uygulamayı indir](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/tag/v1.2.2) · [GitHub Packages](#github-packages-ile-indirme) · [Model seçimi](#model-seçimi) · [Doğrulama](docs/Dogrulama.md) · [Dosya özetleri](docs/SHA256SUMS)
+[Uygulamayı indir](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/tag/v1.2.3) · [GitHub Packages](#github-packages-ile-indirme) · [Model seçimi](#model-seçimi) · [Doğrulama](docs/Dogrulama.md) · [Dosya özetleri](docs/SHA256SUMS)
 
 ![İlk açılış, Hugging Face’ten indirme, doğrulama, olgu yazma, ayarlar ve Enter ile alınan üç sonuç](docs/TUSGPT-Decide.gif)
 
@@ -27,11 +27,11 @@ Aşağıdaki paketlerden **birini** indirin. Mac’in işlemci tipini bilmiyorsa
 
 | Sistem | İndir | Çalıştırma |
 |---|---|---|
-| **Mac · Intel ve Apple Silicon** | [Universal ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-macOS-Universal.zip) | Arşivi açıp TUSGPT-Decide uygulamasını Uygulamalar klasörüne taşıyın. |
-| Apple Silicon · macOS 12.3+ | [Yalnızca arm64](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-macOS-arm64.zip) | Universal ile aynı Apple Silicon bileşenlerini içerir. |
-| Intel Mac · macOS 12.0+ | [Yalnızca x86_64](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-macOS-x86_64.zip) | [Intel kullanım notları](packaging/mac/intel/Intel-Mac.txt) |
-| Windows 10 1809+ veya Windows 11 · x64 | [Windows ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-Windows-x64.zip) | ZIP’i tamamen çıkarın. Klasör yapısını koruyarak TUSGPT-Decide.exe dosyasını açın. |
-| Linux · x86_64 | [Linux tar.gz](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.2/TUSGPT-Decide-Linux-x86_64.tar.gz) | İzinleri ve bağlantıları koruyarak arşivi çıkarın. Uygulama klasöründe `./TUSGPT-Decide` çalıştırın. |
+| **Mac · Intel ve Apple Silicon** | [Universal ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-macOS-Universal.zip) | Arşivi açıp TUSGPT-Decide uygulamasını Uygulamalar klasörüne taşıyın. |
+| Apple Silicon · macOS 12.3+ | [Yalnızca arm64](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-macOS-arm64.zip) | Universal ile aynı Apple Silicon bileşenlerini içerir. |
+| Intel Mac · macOS 12.0+ | [Yalnızca x86_64](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-macOS-x86_64.zip) | [Intel kullanım notları](packaging/mac/intel/Intel-Mac.txt) |
+| Windows 10 1809+ veya Windows 11 · x64 | [Windows ZIP](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-Windows-x64.zip) | ZIP’i tamamen çıkarın. Klasör yapısını koruyarak TUSGPT-Decide.exe dosyasını açın. |
+| Linux · x86_64 | [Linux tar.gz](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/download/v1.2.3/TUSGPT-Decide-Linux-x86_64.tar.gz) | İzinleri ve bağlantıları koruyarak arşivi çıkarın. Uygulama klasöründe `./TUSGPT-Decide` çalıştırın. |
 
 **Mac.** Universal pakette Reranker için Intel’de macOS 12.0, Apple Silicon’da 12.3 hedeflenir. Direct GGUF için macOS 13.3 gerekir. Apple Silicon üzerinde Reranker, macOS 14 ve sonrasında MLX ile Metal’i deneyebilir. Önceki sürümlerde CPU kullanır. Intel sürümü CPU kullanır.
 
@@ -39,7 +39,7 @@ Aşağıdaki paketlerden **birini** indirin. Mac’in işlemci tipini bilmiyorsa
 
 **Linux.** Grafik oturumu, XCB veya Wayland, libgomp ve uyumlu sistem kitaplıkları gerekir. Reranker için glibc 2.28+, Direct için glibc 2.34+, GLIBCXX_3.4.30 ve OpenSSL 3 hedeflenir. [Linux notları](packaging/portable/linux.txt)
 
-Ubuntu 24.04’te Qt açılırken bir sistem kitaplığının eksik olduğu bildirilirse [paket testinde](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/runs/52943680244) kullanılan bileşenleri kurabilirsiniz.
+Ubuntu 24.04’te Qt açılırken bir sistem kitaplığının eksik olduğu bildirilirse [paket testinde](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/workflows/portable.yml) kullanılan bileşenleri kurabilirsiniz.
 
 ```sh
 sudo apt-get install libegl1 libgl1 libxkbcommon-x11-0 libx11-xcb1 libxcb-cursor0 libgomp1
@@ -97,19 +97,19 @@ Depolar gizliyken dosyaları yalnızca yetkili Hugging Face hesapları indirebil
 Özel pakete erişim için `oras login ghcr.io` komutunu çalıştırın. GitHub kullanıcı adınızı ve parola isteminde [`read:packages` yetkili klasik erişim anahtarınızı](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry) girin. Mac için Universal paketini boş bir klasöre indirip doğrulamak üzere şu komutları kullanın.
 
 ```sh
-oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-macos-universal
+oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.3-macos-universal
 shasum -a 256 -c SHA256SUMS
 ```
 
-[Beş paketin indirme denetimi](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/runs/52944237297) geçti. Dosyayı açmadan önce [sürümdeki SHA-256 değerini](docs/SHA256SUMS) [kendi sisteminizde kontrol edin](docs/paket-kontrolu.txt).
+[Beş paketin indirme denetimi](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/workflows/packages.yml) arşivlerin içeriğini sürüm özetleriyle karşılaştırır. Dosyayı açmadan önce [sürümdeki SHA-256 değerini](docs/SHA256SUMS) [kendi sisteminizde kontrol edin](docs/paket-kontrolu.txt).
 
 | Sistem | ORAS komutu |
 |---|---|
-| macOS Universal | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-macos-universal` |
-| Mac · Apple Silicon | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-macos-arm64` |
-| Mac · Intel | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-macos-x86_64` |
-| Windows x64 | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-windows-x64` |
-| Linux x86_64 | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.2-linux-x86_64` |
+| macOS Universal | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.3-macos-universal` |
+| Mac · Apple Silicon | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.3-macos-arm64` |
+| Mac · Intel | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.3-macos-x86_64` |
+| Windows x64 | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.3-windows-x64` |
+| Linux x86_64 | `oras pull ghcr.io/turkerbdonmez/tusgpt-decide:v1.2.3-linux-x86_64` |
 
 ## Hesaplama
 

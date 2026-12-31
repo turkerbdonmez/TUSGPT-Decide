@@ -19,7 +19,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 7
     env:
-      RELEASE: v1.2.2
+      RELEASE: v1.2.3
       ARCHIVE: ${{ matrix.archive }}
     steps:
       - name: Verify the desktop archive against the tagged source
@@ -35,6 +35,7 @@ jobs:
           }
           get_file docs/SHA256SUMS > sums.txt
           get_file tests/portable_install.py > check.py
+          get_file tests/test_selectors.py > test_selectors.py
           awk -v archive="$ARCHIVE" '$2 == archive' sums.txt | sha256sum --strict -c -
       - name: Open the Windows interface with the bundled runtime
         if: runner.os == 'Windows'

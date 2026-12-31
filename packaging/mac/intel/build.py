@@ -129,8 +129,8 @@ def assemble(staged, site, omp, wheels, runtime):
     source=resources/'app'
     exe=contents/'MacOS'/APPNAME
     exe.parent.mkdir(parents=True,exist_ok=True)
-    plist=dict(CFBundleName=APPNAME, CFBundleDisplayName=APPNAME, CFBundleVersion='10',
-               CFBundleShortVersionString='1.2.2', CFBundleIdentifier='org.tusgpt.decide',
+    plist=dict(CFBundleName=APPNAME, CFBundleDisplayName=APPNAME, CFBundleVersion='11',
+               CFBundleShortVersionString='1.2.3', CFBundleIdentifier='org.tusgpt.decide',
                CFBundlePackageType='APPL',CFBundleExecutable=APPNAME, CFBundleIconFile='DecideAqua',
                CFBundleIconName='DecideAqua',NSHighResolutionCapable=True, LSMinimumSystemVersion='12.0',
                NSDownloadsFolderUsageDescription='İndirdiğiniz model veya sunucu arşivini açmak için erişim gerekir.',

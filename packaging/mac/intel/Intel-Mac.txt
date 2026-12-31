@@ -1,4 +1,4 @@
-TUSGPT-Decide 1.2.2 · Intel Mac
+TUSGPT-Decide 1.2.3 · Intel Mac
 
 Bu paket Intel işlemcili macOS 12 ve üstü içindir. Yalnızca işlemciyi kullanır. Python 3.12.16 ve gerekli kitaplıklar uygulamaya gömülüdür. Python kurmanız gerekmez. Model ağırlıkları ayrı indirilir.
 

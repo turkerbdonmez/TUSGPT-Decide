@@ -166,7 +166,7 @@ def app_payload(plat):
         exe=Path(os.environ.get('TUSGPT_LAUNCHER',CACHE/'TUSGPT-Decide.exe'))
         check(exe.is_file(),'Build Windows entrypoint with compile.sh')
         launcher=exe.read_bytes()
-        check('1.2.2'.encode('utf-16le') in launcher,'Outdated Windows launcher. Run compile.sh')
+        check('1.2.3'.encode('utf-16le') in launcher,'Outdated Windows launcher. Run compile.sh')
         ico=out['src/assets/icon.ico'].data
         count=struct.unpack_from('<H',ico,4)[0]
         check(count>=7,'Expected multiple icon sizes')

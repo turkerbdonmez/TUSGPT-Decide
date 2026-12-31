@@ -30,7 +30,7 @@ PYTHONPATH="$BUILD/tools" python3.12 -Bu packaging/portable/validate.py
 
 ## Simge ve sürüm bilgisi
 
-1.2.2 sürümünde Qt pencereleri, Windows başlatıcısı ve Linux menüsü aynı turkuaz simgeyi kullanır. Çalıştırma paketlerindeki model listesi derleme sırasında `catalog.py` içinden alınır. Model dosyaları pakete eklenmez.
+1.2.3 sürümünde Qt pencereleri, Windows başlatıcısı ve Linux menüsü aynı turkuaz simgeyi kullanır. Çalıştırma paketlerindeki model listesi derleme sırasında `catalog.py` içinden alınır. Model dosyaları pakete eklenmez.
 
 Windows için 16–256 piksel arasında on boyut `assets/icon.ico` dosyasındadır. Linux için dokuz PNG boyutu `assets/linux/hicolor` altında bulunur. `menuye-ekle.sh` bu simgeleri geçerli kullanıcının XDG simge dizinine kurar. Uygulamayı taşırsanız kısayolu yenilemek için betiği yeniden çalıştırın.
 

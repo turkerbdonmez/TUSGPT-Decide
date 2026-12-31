@@ -1,4 +1,4 @@
-TUSGPT-Decide • 1.2.2 • Built with Bilge — https://bilge.gov.tr/license
+TUSGPT-Decide • 1.2.3 • Built with Bilge — https://bilge.gov.tr/license
 
 Yerel araştırma uygulamasıdır. Bağımsız olarak geliştirilmiştir. TÜBİTAK
 BİLGEM tarafından onaylanan resmî bir ürün değildir. Klinik kullanım için

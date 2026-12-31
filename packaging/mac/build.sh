@@ -26,7 +26,11 @@ mkdir -p "$MAC_BUILD_DIR"
 app="$MAC_BUILD_DIR/bundle/TUSGPT-Decide.app"
 /usr/bin/codesign --verify --deep --strict "$app"
 /usr/bin/lipo "$app/Contents/MacOS/TUSGPT-Decide" -verify_arch "$MAC_ARCH"
-test "$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")" = 1.2.2
+test "$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")" = 1.2.3
+# Catch missing MLX libraries before archiving. The probe also supports CPU-only hosts.
+if [ "$MAC_ARCH" = arm64 ]; then
+    "$app/Contents/MacOS/TUSGPT-Decide" --check-metal
+fi
 test -x "$app/Contents/Frameworks/runtime/llama-server"
 test -s "$app/Contents/Resources/DecideAqua.icns"
 test -s "$app/Contents/Resources/Assets.car"

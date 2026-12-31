@@ -1,4 +1,4 @@
-# TUSGPT-Decide 1.2.2 · Ölçümler ve doğrulama
+# TUSGPT-Decide 1.2.3 · Ölçümler ve doğrulama
 
 **[Built with Bilge](https://bilge.gov.tr/license)**
 
@@ -6,10 +6,11 @@ Bu belge model dosyalarının bütünlüğü, çalışma belleği ve masaüstü 
 
 ## Sürüm kapsamı
 
-- macOS 27.2.1 üzerinde Apple Silicon paketi ve Rosetta ile Intel paketi sınandı. Universal paketinde Reranker BF16 ve Direct Q4_K_M aynı kurgusal olguyu her iki mimaride de işledi. Dört çalıştırma da on ayrı kod döndürdü. Arayüzde beş ve on aday görünümü, ICD kodu gösterimi, ek arama ve oturum geçmişi denetlendi.
-- Çalıştırılabilir dosyaların mimarisi ve asgari sistem sürümleri incelendi. Intel’de macOS 12.0, Apple Silicon’da 12.3 hedeflenir. Direct sunucusu 13.3, Apple Silicon MLX kitaplıkları 14.0 gerektirir. Daha eski sistemlerde bu bileşenlerin yüklenmesi engellenir.
-- 93 otomatik test ve arayüz denemesi geçti. Dört Reranker ve dört Direct GGUF sürümüyle gerçek yerel çıkarım yapıldı. Katalogdaki sekiz Hugging Face dosyasının boyutları ve özetleri depo kayıtlarıyla eşleşti. Yetkili oturumla her dosyadan küçük bir bölüm indirildi.
-- [Windows Server 2022 ve Ubuntu 24.04 paket denetimi](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/runs/52943680244) sürümdeki arşivleri indirdi ve SHA-256 özetlerini doğruladı. Her paketin kendi Python 3.12 yorumlayıcısıyla Qt 6.9.3 karşılama penceresi, ayarlar ve model yönetimi ekransız ortamda açıldı. İki dil arasında geçiş, 20 farklı örnek, motorların içe aktarımı ve llama.cpp sürüm sorgusu geçti. Ubuntu’da libEGL ve Qt sistem bağımlılıkları kuruldu. Windows’ta DirectML ve CPU sağlayıcıları listelendi. Bu makinelerde model ağırlıklarıyla çıkarım, fiziksel GPU veya işletim sisteminin grafik oturumunda çift tıklama sınanmadı. Fiziksel Intel Mac, eski macOS sürümleri, Windows 10/11 ve ARM64 Windows da ayrıca sınanmalıdır.
+- macOS 27.2.1 üzerinde Apple Silicon ve Rosetta ile Intel paketleri sınandı. Universal paketindeki bileşenlerin her dosyası ve sembolik bağlantısı, ilgili mimarinin bağımsız paketiyle karşılaştırıldı.
+- Reranker için Intel’de macOS 12.0, Apple Silicon’da 12.3 hedeflenir. Direct sunucusu 13.3, Apple Silicon MLX kitaplıkları 14.0 gerektirir.
+- Dil, model seçimi ve sonuç sayısı kontrollerinde fare ve klavye etkileşimleri %100, %125, %150 ve %200 ölçeklerde sınandı. [Kontrol testleri](../tests/test_selectors.py) seçim kutusunun metin alanını, açılır listeyi, iptal davranışını ve 1–10 aralığının uçlarını denetler.
+- [Windows Server 2022 ve Ubuntu 24.04 denetimi](https://github.com/turkerbdonmez/TUSGPT-Decide/actions/workflows/portable.yml) yayımlanan arşivleri indirir, SHA-256 özetlerini karşılaştırır ve paketlerin kendi Python 3.12 yorumlayıcısıyla Qt arayüzünü ekransız ortamda çalıştırır. Kapsamda dil seçimi, 20 örnek, ayarlar, model yönetimi, seçim kontrolleri, motorların içe aktarımı ve llama.cpp sürüm sorgusu vardır. Fiziksel GPU performansı, Windows 10/11 grafik oturumunda açılış ve fiziksel Intel Mac bu denetime dahil değildir.
+- Model hassasiyeti ve kaynak kullanımıyla ilgili aşağıdaki ölçümler, aynı model dosyalarıyla daha önce yapılan çalışmalara aittir. Bu arayüz güncellemesinde model ağırlıkları değişmedi.
 - Platform hedefleri için [Qt 6.9 sistemleri](https://doc.qt.io/archives/qt-6.9/supported-platforms.html), [Windows 11 ARM emülasyonu](https://learn.microsoft.com/en-us/windows/arm/apps-on-arm-x86-emulation) ve [Prism işlemci özellikleri](https://learn.microsoft.com/en-us/windows/arm/apps-on-arm-program-compat-troubleshooter) esas alındı.
 
 ## Dosya doğrulaması

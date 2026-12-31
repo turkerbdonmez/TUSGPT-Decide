@@ -46,9 +46,9 @@ exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name=title,console=False,strip=Fa
         disable_windowed_traceback=False,target_arch=arch,argv_emulation=False)
 coll=COLLECT(exe,a.binaries,a.datas,name=title,strip=False,upx=False)
 app=BUNDLE(coll,name=title+'.app',icon=str(icons/'DecideAqua.icns'),bundle_identifier='org.tusgpt.decide',
-           info_plist={'CFBundleName':title,'CFBundleDisplayName':title,'CFBundleShortVersionString':'1.2.2',
+           info_plist={'CFBundleName':title,'CFBundleDisplayName':title,'CFBundleShortVersionString':'1.2.3',
            'CFBundleIconName':'DecideAqua','CFBundleIconFile':'DecideAqua',
-           'CFBundleVersion':'10','NSHighResolutionCapable':True,'LSMinimumSystemVersion':'12.3',
+           'CFBundleVersion':'11','NSHighResolutionCapable':True,'LSMinimumSystemVersion':'12.3',
            'NSDesktopFolderUsageDescription':'Masaüstünden seçtiğiniz model dosyasını açmak için erişim gerekir.',
            'NSDownloadsFolderUsageDescription':'Daha önce indirdiğiniz TUSGPT-Decide model dosyasını bulmak için erişim gerekir.',
            'NSRemovableVolumesUsageDescription':'Seçtiğiniz diskteki TUSGPT-Decide modelini yüklemek veya indirmek için erişim gerekir.'})

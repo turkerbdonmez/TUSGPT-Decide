@@ -73,6 +73,13 @@ def main(root):
         finally:
             w.close()
             app.processEvents()
+    # Use the same interaction tests against the packaged sources on both systems.
+    import unittest
+    sys.path.append(str(Path(__file__).resolve().parent))
+    from test_selectors import SelectorTests
+    assert Path(sys.modules["desktop"].__file__).resolve().parent == root / "src"
+    selector_suite = unittest.defaultTestLoader.loadTestsFromTestCase(SelectorTests)
+    assert unittest.TextTestRunner(verbosity=2).run(selector_suite).wasSuccessful()
     print('PASS: bundled interpreter, local engines, Qt onboarding, language switch and 20 examples')
 
 

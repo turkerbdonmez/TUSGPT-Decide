@@ -1,4 +1,4 @@
-# TUSGPT-Decide 1.2.2 · Adlandırma ve atıf
+# TUSGPT-Decide 1.2.3 · Adlandırma ve atıf
 
 [Built with Bilge](https://bilge.gov.tr/license)
 

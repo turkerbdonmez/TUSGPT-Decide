@@ -1,4 +1,4 @@
-# TUSGPT-Decide 1.2.2 · macOS
+# TUSGPT-Decide 1.2.3 · macOS
 
 İki mimari ayrı paketlenir. Apple Silicon sürümü MLX ve Metal kullanabilir. Metal erişilemezse işlemciye döner. Intel sürümü NumPy ile çalışır ve MLX içermez. Dört Reranker modeli uygulama içindeki sıralayıcıyı, dört Direct modeli de yerel llama.cpp sunucusunu kullanır. Ağırlıklar paketten ayrı tutulur.
 

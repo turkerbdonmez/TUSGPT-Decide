@@ -3,9 +3,10 @@ import sys
 from pathlib import Path
 from PySide6.QtCore import Qt, QSize, QRectF
 from PySide6.QtWidgets import (QWidget, QFrame, QLabel, QHBoxLayout, QVBoxLayout,
-                                QPushButton, QDialog, QAbstractButton)
+                                QPushButton, QDialog, QAbstractButton, QComboBox, QSpinBox,
+                                QStyle, QStyleOptionComboBox, QStyleOptionSpinBox, QStyledItemDelegate)
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtGui import QIcon, QPixmap, QPainter, QPainterPath
+from PySide6.QtGui import QIcon, QPixmap, QPainter, QPainterPath, QPen, QPalette
 ROOT=Path(__file__).resolve().parent
 PROFILE = ROOT / ("packaging/mac/DecideIcon.png" if sys.platform == "darwin" else "assets/icon.png")
 ICONS={
@@ -16,7 +17,7 @@ ICONS={
  "moon":"M20 14A9 9 0 1 1 10 3Q8 16 20 14Z",
  "panel":"M6 4H18Q21 4 21 7V17Q21 20 18 20H6Q3 20 3 17V7Q3 4 6 4ZM9 4V20",
  "cube":"M12 2L21 7V17L12 22 3 17V7ZM3 7L12 12 21 7M12 12V22M7 5L16 10",
- "down":"M7 10L12 15 17 10",
+ "down":"M6 9L12 15 18 9",
  "arrow":"M12 19V5M5 12L12 5 19 12",
  "file":"M6 3H14L19 8V19Q19 21 17 21H6Q4 21 4 19V5Q4 3 6 3ZM13 3V9H19M8 13H15M8 17H13",
  "chat":"M9 19L4 22 5 17C-1 7 9 2 14 4C25 5 23 22 9 19Z",
@@ -45,6 +46,58 @@ def icon(kind,color):
     QSvgRenderer(svg.encode()).render(p,QRectF(0,0,72,72))
     p.end()
     return QIcon(pm)
+
+
+def _chevron(widget, option, control, part, *, up=False, enabled=True):
+    """Draw inside Qt's real hit area in logical pixels, including on Retina."""
+    rect = QRectF(widget.style().subControlRect(control, option, part, widget))
+    stepper = control == QStyle.CC_SpinBox
+    radius = 4 if stepper else 5
+    active = widget.isEnabled() and enabled
+    highlight = widget.hasFocus() or widget.underMouse()
+    color = widget.palette().color(QPalette.Highlight if active and highlight else QPalette.Text)
+    color.setAlphaF(1.0 if active and highlight else .72 if active else .26)
+    with QPainter(widget) as painter:
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.translate(rect.center())
+        if stepper:
+            painter.translate(0, 2 if up else -2)
+        painter.setPen(QPen(color, 1.65, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        y = -radius / 2 if up else radius / 2
+        path = QPainterPath()
+        path.moveTo(-radius, -y)
+        path.lineTo(0, y)
+        path.lineTo(radius, -y)
+        painter.drawPath(path)
+
+
+class SelectBox(QComboBox):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setItemDelegate(QStyledItemDelegate(self))
+        self.view().setCursor(Qt.PointingHandCursor)
+        self.view().window().setAttribute(Qt.WA_TranslucentBackground)
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        option = QStyleOptionComboBox()
+        self.initStyleOption(option)
+        _chevron(self, option, QStyle.CC_ComboBox, QStyle.SC_ComboBoxArrow,
+                  up=bool(option.state & QStyle.State_On))
+
+
+class CountBox(QSpinBox):
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        option = QStyleOptionSpinBox()
+        self.initStyleOption(option)
+        _chevron(self, option, QStyle.CC_SpinBox, QStyle.SC_SpinBoxUp,
+                  up=True, enabled=bool(option.stepEnabled & self.StepEnabledFlag.StepUpEnabled))
+        _chevron(self, option, QStyle.CC_SpinBox, QStyle.SC_SpinBoxDown,
+                  enabled=bool(option.stepEnabled & self.StepEnabledFlag.StepDownEnabled))
+
+
 def frame(name=""):
     w=QFrame()
     w.setObjectName(name)
@@ -148,8 +201,21 @@ def style(dark):
     QPlainTextEdit {border:none;padding:2px 3px; font-size:15px; selection-background-color:%(button)s;selection-color:white;}
     QLineEdit, QComboBox, QSpinBox {background-color:%(box)s; border:1px solid %(line)s; border-radius:8px; padding:8px;min-height:20px;}
     QLineEdit:focus,QComboBox:focus,QSpinBox:focus {border-color:%(brand)s;}
+    QComboBox,QSpinBox {padding-left:10px; selection-background-color:%(brand)s;}
+    QComboBox:hover,QSpinBox:hover {border-color:%(brand)s;}
+    QComboBox::drop-down,QSpinBox::up-button,QSpinBox::down-button {
+        subcontrol-origin:padding; width:32px; border:none; background:transparent;
+    }
+    QComboBox {combobox-popup:0;}
+    QComboBox::drop-down {subcontrol-position:center right;}
+    QSpinBox::up-button {subcontrol-position:top right;}
+    QSpinBox::down-button {subcontrol-position:bottom right;}
+    QComboBox::down-arrow,QSpinBox::up-arrow,QSpinBox::down-arrow {image:none; border:none;}
     QCheckBox {spacing:10px;}
     QMenu,QComboBox QAbstractItemView {background-color:%(box)s; border:1px solid %(line)s; padding:5px; border-radius:8px; selection-background-color:%(soft)s;selection-color:%(fg)s;}
+    QComboBox QAbstractItemView {outline:none;padding:3px;border-radius:7px;}
+    QComboBox QAbstractItemView::item {padding:5px 7px; border-radius:4px; color:%(fg)s;}
+    QComboBox QAbstractItemView::item:selected {background:%(soft)s; color:%(fg)s;}
     QMenu::item {background:transparent; padding:6px 18px;border-radius:5px;}
     QMenu::item:selected {background:%(soft)s;}
     QScrollArea, QListWidget {border:none;outline:none;}
