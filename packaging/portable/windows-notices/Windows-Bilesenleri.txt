@@ -1,0 +1,83 @@
+﻿TUSGPT-Decide | Windows x64
+GPU bileşenleri ve dağıtım bildirimleri
+
+Bu dizin, Python dağıtımının içindeki özgün bildirimleri tamamlar.
+Aşağıdaki paket içi yollar python/Lib/site-packages/ dizinine göredir.
+Dağıtılan Python paketlerinin tam adresleri ve SHA-256 özetleri uygulama
+klasöründeki DEPENDENCIES.json dosyasında bulunur.
+
+Microsoft DirectML 1.15.4
+-------------------------
+Windows uygulaması, ONNX Runtime DirectML paketinin beraberinde gelen
+onnxruntime/capi/DirectML.dll bileşenini kullanır. DirectML için Microsoft'un
+DirectML-1.15.4-LICENSE.txt içindeki hükümleri geçerlidir. Veri toplama
+bilgileri için bu belgenin 2. bölümüne bakın. İlgili ek belgeler
+DirectML-1.15.4-ThirdPartyNotices.txt ve DirectML-1.15.4-LICENSE-CODE.txt
+dosyalarında yer alır. Bu üç belge aşağıdaki Microsoft paketinin özgün
+LICENSE.txt, ThirdPartyNotices.txt ve LICENSE-CODE.txt dosyalarıdır.
+
+https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4
+https://www.nuget.org/packages/Microsoft.AI.DirectML/1.15.4/License
+
+FlatBuffers 25.12.19
+--------------------
+Python bileşeninin Apache License 2.0 metni Apache-2.0.txt dosyasındadır.
+Kaynak dosyalarındaki telif bildirimleri korunmuştur.
+
+Copyright 2014 Google Inc. All rights reserved.
+Copyright 2016 Google Inc. All rights reserved.
+Copyright 2017 Google Inc. All rights reserved.
+Copyright 2019 Google Inc. All rights reserved.
+Copyright 2020 Google Inc. All rights reserved.
+
+https://github.com/google/flatbuffers/tree/v25.12.19/python/flatbuffers
+https://github.com/google/flatbuffers/blob/v25.12.19/LICENSE
+https://www.apache.org/licenses/LICENSE-2.0.txt
+https://pypi.org/project/flatbuffers/25.12.19/
+
+Python paketleri ve özgün lisansların konumları
+-----------------------------------------------
+
+ONNX Runtime DirectML 1.24.4
+  onnxruntime/LICENSE
+  onnxruntime/ThirdPartyNotices.txt
+  https://pypi.org/project/onnxruntime-directml/1.24.4/
+  https://github.com/microsoft/onnxruntime/tree/v1.24.4
+
+ONNX 1.24.0
+  onnx-1.24.0.dist-info/licenses/LICENSE
+  onnx-1.24.0.dist-info/licenses/NOTICE
+  onnx/reference/ops/GGML_LICENSE
+  https://pypi.org/project/onnx/1.24.0/
+
+ml_dtypes 0.5.4
+  ml_dtypes-0.5.4.dist-info/licenses/LICENSE
+  ml_dtypes-0.5.4.dist-info/licenses/LICENSE.eigen
+  https://pypi.org/project/ml-dtypes/0.5.4/
+  https://github.com/jax-ml/ml_dtypes/tree/v0.5.4
+
+  Eigen kaynak kodu (Mozilla Public License 2.0 kapsamındaki bileşenler)
+  https://gitlab.com/libeigen/eigen/-/tree/7bf2968fed5f246c0589e1111004cb420fcd7c71
+  https://gitlab.com/libeigen/eigen/-/archive/7bf2968fed5f246c0589e1111004cb420fcd7c71/eigen-7bf2968fed5f246c0589e1111004cb420fcd7c71.tar.gz
+
+Protocol Buffers 6.33.5
+  protobuf-6.33.5.dist-info/LICENSE
+  https://pypi.org/project/protobuf/6.33.5/
+
+SymPy 1.14.0
+  sympy-1.14.0.dist-info/licenses/LICENSE
+  sympy-1.14.0.dist-info/licenses/AUTHORS
+  sympy/parsing/latex/LICENSE.txt
+  https://pypi.org/project/sympy/1.14.0/
+
+mpmath 1.3.0
+  mpmath-1.3.0.dist-info/LICENSE
+  https://pypi.org/project/mpmath/1.3.0/
+
+Microsoft Visual C++ çalışma zamanı
+-----------------------------------
+Windows paketindeki Visual C++ çalışma zamanı bileşenleri için Microsoft
+dağıtım bilgileri ve desteklenen çalışma zamanı sürümleri aşağıdadır.
+
+https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution
+https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist

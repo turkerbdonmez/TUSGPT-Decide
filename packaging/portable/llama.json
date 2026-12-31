@@ -1,0 +1,12 @@
+{
+  "linux": {
+    "filename": "llama-b12359-bin-ubuntu-x64.tar.gz",
+    "sha256": "0bc1f091e8916102b6d8f2cf944233a620e90a0f856c72d0ce41150c65c2e72e",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12359/llama-b12359-bin-ubuntu-x64.tar.gz"
+  },
+  "win": {
+    "filename": "llama-b12359-bin-win-vulkan-x64.zip",
+    "sha256": "e8d18c6e4210cca87e7307c2ea78363ac8d158e4e1397358ec96ab70b53a0d5e",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12359/llama-b12359-bin-win-vulkan-x64.zip"
+  }
+}

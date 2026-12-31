@@ -1,0 +1,36 @@
+TUSGPT-Decide
+Built with Bilge — https://bilge.gov.tr/license
+
+Kaynak model Bilge-embedding-1B, TÜBİTAK BİLGEM tarafından geliştirilmiştir.
+https://huggingface.co/BILGEM-AI/Bilge-embedding-1B
+
+TUSGPT-Decide bu modelden türetilen bağımsız bir çalışmadır. Değişiklikleri
+TUSGPT-Decide projesi yaptı. TÜBİTAK veya TÜBİTAK BİLGEM tarafından
+yayımlanan ya da onaylanan bir ürün değildir.
+
+TUSGPT-Decide-Reranker-BF16.gguf
+TUSGPT-Decide-Reranker-Q8_0.gguf
+TUSGPT-Decide-Reranker-Q6_K.gguf
+TUSGPT-Decide-Reranker-Q4_K_M.gguf
+Türkçe ICD adaylarını bulma ve yeniden sıralama bileşenleri eklendi.
+Reranker motoru için tam BF16 sürümü ve kodlayıcı ağırlıkları Q8_0,
+Q6_K veya Q4_K_M biçiminde kuantize edilmiş üç sürüm paketlendi.
+Q4_K_M sürümünde Q4_K ve Q6_K blokları birlikte kullanılır.
+Normalizasyon ağırlıkları kuantize sürümlerde FP32 olarak saklanır.
+Sıralama dizinleri ve başlıklar aynı kod kümesini kullanır.
+
+TUSGPT-Decide-F16.gguf
+TUSGPT-Decide-Q8_0.gguf
+TUSGPT-Decide-Q6_K.gguf
+TUSGPT-Decide-Q4_K_M.gguf
+ICD adaylarını sıralı metin olarak döndüren modele özgü katmanlar, denetim
+belirteçleri, sohbet şablonu ve çıktı sözlüğü eklendi. Ağırlıklar F16 ve
+üç farklı karma hassasiyetli kuantizasyonla paketlendi.
+
+Uygulamadaki assets/scope.npz, Reranker sözcük dizininin her kod için
+en yüksek ağırlıklı 320 özelliğini ve SKRS katalog alanlarını içerir.
+Dizini masaüstü uygulamasında ek adayları bulmak için oluşturduk.
+
+Lisansı, telif bildirimini ve adlandırma kurallarını okumak için bu klasörde
+LICENSE, NOTICE ve TRADEMARK.md dosyalarına bakın. Modelin lisans tanımlayıcısı
+bilge-community-1.0. Bu metin, üçüncü taraf bileşenlerine ek hak vermez.

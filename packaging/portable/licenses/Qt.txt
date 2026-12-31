@@ -1,0 +1,15 @@
+TUSGPT-Decide · Qt for Python
+
+This application uses Qt for Python (PySide6 Essentials 6.9.3 and shiboken6
+6.9.3) from the Qt for Python Team, The Qt Company Ltd. and contributors.
+The Python bindings' wheel metadata offers LGPL-3.0-only OR GPL-2.0-only
+OR GPL-3.0-only. The GUI uses dynamically loaded libraries. License texts for
+LGPL version 3 and GPL version 3 accompany this notice. Individual Qt components
+and their third-party dependencies retain their own applicable notices.
+These terms concern the third-party components identified here.
+
+Package metadata and source references
+https://pypi.org/project/PySide6-Essentials/6.9.3/
+https://pypi.org/project/shiboken6/6.9.3/
+https://code.qt.io/cgit/pyside/pyside-setup.git/?h=v6.9.3
+https://download.qt.io/archive/qt/6.9/6.9.3/single/

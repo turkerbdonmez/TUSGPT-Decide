@@ -1,0 +1,15 @@
+TUSGPT-Decide • 1.2.2 • Built with Bilge — https://bilge.gov.tr/license
+
+Yerel araştırma uygulamasıdır. Bağımsız olarak geliştirilmiştir. TÜBİTAK
+BİLGEM tarafından onaylanan resmî bir ürün değildir. Klinik kullanım için
+doğrulanmadı. Kişisel sağlık bilgilerini kullanmayın. Öneriler sıralıdır.
+Uygulama tıbbi karar, kesin tanı veya kalibre edilmiş olasılık vermez.
+
+Reranker ve GGUF ağırlıklarını ayrı edinebilirsiniz. Tanı metinleri cihazda
+işlenir. GGUF için yalnızca bu cihazdan erişilen, her açılışta değişen
+bir erişim anahtarıyla korunan llama.cpp motoru kullanılır. Atıf bağlantısı seçilirse tarayıcıda lisans sayfası açılır. İndirme sırasında
+yalnızca girilen adrese ve dosya sunucusunun yönlendirmelerine bağlanılır.
+
+Bilge lisansı ve bildirimleri bu klasördedir. Türkçe kod başlıklarında proje
+kapsamındaki SKRS listesi kullanılır. Genel dağıtım öncesi ağırlıkların,
+terim listesinin ve diğer bileşenlerin dağıtım hakları ayrıca değerlendirilmelidir.

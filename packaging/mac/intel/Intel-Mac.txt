@@ -1,0 +1,18 @@
+TUSGPT-Decide 1.2.2 · Intel Mac
+
+Bu paket Intel işlemcili macOS 12 ve üstü içindir. Yalnızca işlemciyi kullanır. Python 3.12.16 ve gerekli kitaplıklar uygulamaya gömülüdür. Python kurmanız gerekmez. Model ağırlıkları ayrı indirilir.
+
+1. TUSGPT-Decide.app uygulamasını Uygulamalar klasörüne taşıyın. Bu yerel imzalı sürüm Apple noter onayı taşımıyor.
+2. Uygulamayı açın. Model yönetiminden bir Reranker veya Direct modeli seçin. Modeli indirip doğrulayabilir ya da daha önce edindiğiniz dosyayı gösterebilirsiniz.
+3. Dört Reranker modeli ek sunucu gerektirmez. Varsayılan sınır başlangıç belirteciyle birlikte 2.048 tokendır. Direct modelleri macOS 13.3 ve üstünü gerektirir. llama.cpp b12359 arşivi pakete dahildir. Uygulama arşivin SHA-256 özetini çalıştırmadan önce doğrular.
+
+Intel arşivi
+https://github.com/ggml-org/llama.cpp/releases/download/b12359/llama-b12359-bin-macos-x64.tar.gz
+SHA-256 25320d529077ef5a3d16e7b5da26438f221d88c8c0930a32b0c79457f5eede56
+
+Varsayılan yerel model klasörü
+~/Library/Application Support/TUSGPT-Decide/models
+
+Bu paketin Intel bileşenleri ve yerel imzası denetlendi. Fiziksel Intel Mac üzerinde kabul testi yapılmadı. Sonuçlar olası tanı adaylarıdır. Klinik kullanım için doğrulanmamıştır.
+
+Built with Bilge — https://bilge.gov.tr/license

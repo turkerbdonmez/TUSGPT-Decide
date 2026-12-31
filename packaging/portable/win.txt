@@ -1,0 +1,48 @@
+TUSGPT-Decide · Windows x64 · 1.2.2
+
+Windows uyumluluğu
+
+• Bu x64 paketinin hedefi Windows 10 sürüm 1809 (derleme 17763) ve sonrası ile Windows 11’dir. Alt sınır PySide6 ile gelen Qt 6.9.3’ün platform gereksinimidir. Güvenlik güncellemelerini alan bir Windows sürümü önerilir.
+• Windows 11 ARM64 üzerinde x64 emülasyonu ile kullanım deneyseldir. Güncel Windows 11 24H2 veya üzerini öneriyoruz. Uygulama bu sistemlerde yalnızca işlemciyi kullanır. Emülasyonda çalışma daha yavaş olabilir. Windows 10 ARM ve 32 bit Windows bu paketi çalıştıramaz.
+• Paket yapısı macOS üzerinde denetlendi. Fiziksel Windows x64 veya ARM64 cihazda çalışma ve hızlandırma testleri henüz yapılmadı.
+
+Kurulum
+
+1. ZIP arşivini bütünüyle kısa bir klasöre çıkarın. Dosyaları arşivin içindeyken çalıştırmayın.
+2. TUSGPT-Decide.exe dosyasını açın. Taşırken python, src ve runtime klasörlerini uygulamanın yanında tutun. Ek bir Python kurulumuna gerek yoktur.
+3. Uygulamada kullanacağınız modeli seçin. Dört Reranker ve dört Direct GGUF sürümü desteklenir. Tüm modelleri kurmanız gerekmez.
+4. Model sizde varsa dosyayı başlatıcının yanına koyun veya uygulamadan seçin. Varsayılan klasörler de taranır. İndirmek için modelin yayımlandığı Hugging Face kullanıcı/depo bilgisini ya da güvenilir HTTPS dosya bağlantısını girin. Uygulama indirilen dosyanın SHA-256 özetini doğrular.
+5. Model hazır olduğunda Türkçe, kişisel bilgi içermeyen bir olgu yazın. Çıktı ayarlarından 1–10 aday, ICD kodu, süre, token ve bellek görünümünü seçebilirsiniz.
+
+Dört Reranker sürümünde de olgu başına başlangıç belirteci dahil en fazla 2.048 token kullanabilirsiniz. Sınırı aşarsanız uygulama metni kesmeden kısaltmanızı ister.
+
+ICD düğmesi kodların görünürlüğünü ayarlar. Filtre yok, 15.799 kaydın tümünde yerel aramayı etkinleştirir. Bu modda etiketli satırlar uygulamanın yardımcı aramasından gelir. Ek arama deneysel olup standart model doğruluk ölçümleriyle değerlendirilmemiştir.
+
+Desteklenen dosyalar
+{MODEL_FILES}
+
+Paket model ağırlıklarını içermez. Dört Reranker sürümü uygulama içindeki yerel sıralama motorunu kullanır. Dört Direct sürümü, pakete dahil edilen llama.cpp sunucusuyla çalışır. Ek bir LM Studio kurulumu gerekmez. Program sürüm bilgileri ve dosya özetleri runtime/BUILD.json içindedir.
+
+Windows’ta ekran kartı kullanımı
+
+Uygulama, Windows 10 sürüm 1903 ve sonrasında ve Windows 11’de yerel x64 işlemci üzerinde uygun NVIDIA veya AMD ekran kartlarını otomatik olarak dener. Windows 10 sürüm 1809’da veya sistem mimarisi doğrulanamadığında ekran kartı denetimini atlayarak işlemciyi kullanır. Uygun kart bulunamazsa ya da hızlandırma çalışmazsa işlemci kullanılır. Model yönetimi → Hesaplama üzerinden Yalnızca CPU seçeneğini de kullanabilirsiniz. Seçim değiştiğinde açık model yeniden yüklenir. Ayar sonraki açılış için kaydedilir.
+
+• Reranker metin kodlayıcısını DirectML ile çalıştırmayı dener. DirectX 12 destekli kartlar arasında en az 6 GiB ayrılmış belleğe sahip olanlar değerlendirilir. Son sıralama işlemcide yapılır.
+• Dört Direct sürümü için Vulkan desteği sürücüden gelir. Kartta bildirilen boş belleğin 2 GiB’ını ayırıp kalan alanla katman sayısı tahmin edilir. Hesaplama CPU ile paylaşılabilir.
+• Bu değerler uygulamanın başlangıç tercihidir. Donanımınıza uygunluğu ve hız farkını gerçek kartta kontrol edin.
+• Durum satırında DirectML + CPU, Vulkan + CPU veya CPU görünür. Uygun kart bulunmazsa ya da başlatma başarısız olursa uygulama CPU’ya döner. Hızlandırılmış motor beklenmedik şekilde kapanırsa bekleyen istek işlemcide bir kez yeniden denenir. Bellek değeri ekran kartı belleğini ayrı ölçmez.
+
+Çevrimdışı kullanım
+
+Modelin ilk yüklenmesi ekran kartı denetimi sırasında uzun sürebilir. Model yüklendikten sonra sıralama için ağ bağlantısı gerekmez. Bilgisayarınızın kullanılabilir belleği yetersizse diğer uygulamaları kapatın. Model dosyası FAT32 sürücüye sığmaz.
+
+Gereksinimler ve doğrulama
+Başlatıcı imzasızdır. Kaynağını ve dosya özetini doğrulamadan çalıştırmayın. Python çalışma zamanı, PySide6 ve gerekli kütüphaneler pakettedir. Uygulama açılmıyorsa arşivin tam çıkarıldığını ve sistemde güncel Microsoft Visual C++ x64 bileşenlerinin bulunduğunu denetleyin.
+
+Varsayılan indirme klasörü
+%LOCALAPPDATA%\TUSGPT-Decide\models
+
+Built with Bilge — https://bilge.gov.tr/license
+llama.cpp b12359 · Copyright (c) 2023-2026 The ggml authors. Lisans runtime/LICENSE içindedir.
+Windows bileşenlerinin lisans dizini licenses/Windows-Bilesenleri.txt dosyasındadır. Model bildirimi, lisans ve marka metni src\notices içindedir. Python ve bileşenlerinin belgeleri python klasöründe, wheel özetleri DEPENDENCIES.json dosyasındadır. SHA256SUMS, arşivdeki dosyaları denetlemek içindir.
+Sonuçlar olası aday sıralamasıdır. Klinik kullanım için doğrulanmamıştır.

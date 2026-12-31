@@ -1,0 +1,36 @@
+TUSGPT-Decide · Linux x86_64 · 1.2.2
+
+1. Arşivi ev dizininizde bir klasöre çıkarın. Çalıştırılabilir dosya izinlerini ve sembolik bağlantıları koruyun.
+2. TUSGPT-Decide klasöründe TUSGPT-Decide dosyasını çalıştırın. Dosya yöneticisi betikleri metin olarak açıyorsa bu klasörde bir terminalden ./TUSGPT-Decide komutunu kullanın.
+3. Uygulamada kullanacağınız modeli seçin. Dört Reranker ve dört Direct GGUF sürümü desteklenir. Tüm modelleri kurmanız gerekmez.
+4. Model sizde varsa dosyayı başlatıcının yanına koyun veya uygulamadan seçin. Varsayılan klasörler de taranır. İndirmek için modelin yayımlandığı Hugging Face kullanıcı/depo bilgisini ya da güvenilir HTTPS dosya bağlantısını girin. Uygulama indirilen dosyanın SHA-256 özetini doğrular.
+5. Model hazır olduğunda Türkçe, kişisel bilgi içermeyen bir olgu yazın. Çıktı ayarlarından 1–10 aday, ICD kodu, süre, token ve bellek görünümünü seçebilirsiniz.
+
+Dört Reranker sürümünde de olgu başına başlangıç belirteci dahil en fazla 2.048 token kullanabilirsiniz. Sınırı aşarsanız uygulama metni kesmeden kısaltmanızı ister.
+
+ICD düğmesi kodların görünürlüğünü ayarlar. Filtre yok, 15.799 kaydın tümünde yerel aramayı etkinleştirir. Bu modda etiketli satırlar uygulamanın yardımcı aramasından gelir. Ek arama deneysel olup standart model doğruluk ölçümleriyle değerlendirilmemiştir.
+
+Desteklenen dosyalar
+{MODEL_FILES}
+
+Paket model ağırlıklarını içermez. Dört Reranker sürümü uygulama içindeki yerel sıralama motorunu kullanır. Dört Direct sürümü, pakete dahil edilen llama.cpp işlemci sunucusuyla çalışır. Ek bir LM Studio kurulumu gerekmez. Dosyaları taşırken runtime klasörünü de uygulamanın yanında tutun. Program sürüm bilgileri ve dosya özetleri runtime/BUILD.json içindedir.
+
+Gereksinimler
+Bu Linux paketi sekiz sürümün tümünde işlemciyi kullanır. Uygulama x86_64 işlemci, libstdc++, libgomp ve bir masaüstü oturumu gerektirir. Reranker için en az glibc 2.28 gereklidir. Direct GGUF motoru için glibc 2.34 veya üstü, GLIBCXX_3.4.30 destekli libstdc++ ve OpenSSL 3 gerekir. Python ve PySide6 pakettedir. Model yüklendikten sonra sıralama için ağ bağlantısı gerekmez. macOS üzerinde ELF dosyaları, Python bağımlılıkları ve arşiv içeriği denetlendi. Yerel Linux kabul testi gereklidir.
+
+Sorun giderme
+Qt için X11/XCB veya Wayland sistem kütüphaneleri gereklidir. Özellikle libxcb-cursor.so.0, libxkbcommon-x11.so.0, libX11-xcb.so.1 veya libgomp.so.1 eksikse dağıtımınızın paket yöneticisinden ilgili kütüphaneyi kurun. Debian ve Ubuntu üzerinde paket adları sırasıyla libxcb-cursor0, libxkbcommon-x11-0, libx11-xcb1 ve libgomp1 olarak geçer. GGUF ve XCB bileşenlerinde eksik kütüphaneleri görmek için uygulama dizininde aşağıdaki komutları kullanın.
+
+LD_LIBRARY_PATH="$PWD/runtime" ldd runtime/llama-server | grep 'not found'
+ldd python/lib/python3.12/site-packages/PySide6/Qt/plugins/platforms/libqxcb.so | grep 'not found'
+
+Varsayılan indirme klasörü
+~/.local/share/TUSGPT-Decide/models
+XDG_DATA_HOME tanımlıysa uygulama bu konumu kullanır.
+
+Built with Bilge — https://bilge.gov.tr/license
+llama.cpp b12359 · Copyright (c) 2023-2026 The ggml authors. Lisans runtime/LICENSE içindedir.
+Model bildirimi, lisans ve marka metni src/notices içindedir. Python ve bileşenlerinin belgeleri python klasöründe, wheel özetleri DEPENDENCIES.json dosyasındadır. SHA256SUMS içindeki normal dosyaları uygulama dizininde sha256sum -c SHA256SUMS ile denetleyebilirsiniz.
+Sonuçlar olası aday sıralamasıdır. Klinik kullanım için doğrulanmamıştır.
+
+Menü simgesi için uygulamayı kalıcı klasörüne taşıyıp ./menuye-ekle.sh çalıştırabilirsiniz. Kısayol yalnız geçerli kullanıcı içindir. Klasörü taşırsanız komutu yeni konumda tekrarlayın.

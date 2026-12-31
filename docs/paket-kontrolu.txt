@@ -1,0 +1,18 @@
+TUSGPT-Decide 1.2.2 · Dağıtım paketini kontrol etme
+
+İndirdiğiniz arşivin SHA-256 özetini aynı sürümle sağlanan güvenilir SHA256SUMS kaydındaki ilgili satırla karşılaştırın. Arşiv adları farklı sürümlerde aynı kalabilir. Dosya adını ve sürümü birlikte kontrol edin.
+
+macOS · Terminal
+shasum -a 256 TUSGPT-Decide-macOS-Universal.zip
+shasum -a 256 TUSGPT-Decide-macOS-arm64.zip
+shasum -a 256 TUSGPT-Decide-macOS-x86_64.zip
+
+Windows · PowerShell
+Get-FileHash -Algorithm SHA256 -Path .\TUSGPT-Decide-Windows-x64.zip
+
+Linux · Terminal
+sha256sum TUSGPT-Decide-Linux-x86_64.tar.gz
+
+Yalnızca edindiğiniz paket için komut çalıştırın. Hesaplanan özet beklenen değerle eşleşmiyorsa arşivi çalıştırmayın. Bu özet dosya bütünlüğünü kontrol eder. Yayıncının kimliğini tek başına doğrulamaz.
+
+Model ağırlıkları paketlerden ayrıdır. Dosya boyutları ve model özetleri Modeller.json içindedir.

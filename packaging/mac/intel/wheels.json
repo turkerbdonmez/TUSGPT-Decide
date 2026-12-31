@@ -1,0 +1,6 @@
+{
+  "numpy-2.4.2-cp312-cp312-macosx_10_13_x86_64.whl": "21982668592194c609de53ba4933a7471880ccbaadcc52352694a59ecc860b3a",
+  "scipy-1.17.1-cp312-cp312-macosx_10_14_x86_64.whl": "35c3a56d2ef83efc372eaec584314bd0ef2e2f0d2adb21c55e6ad5b344c0dcb8",
+  "lightgbm-4.6.0-py3-none-macosx_10_15_x86_64.whl": "b7a393de8a334d5c8e490df91270f0763f83f959574d504c7ccb9eee4aef70ed",
+  "tokenizers-0.22.2-cp39-abi3-macosx_10_12_x86_64.whl": "544dd704ae7238755d790de45ba8da072e9af3eea688f698b137915ae959281c"
+}

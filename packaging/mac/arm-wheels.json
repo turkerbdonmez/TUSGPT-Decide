@@ -1,0 +1,6 @@
+{
+  "numpy-2.4.2-cp312-cp312-macosx_11_0_arm64.whl": "40397bda92382fcec844066efb11f13e1c9a3e2a8e8f318fb72ed8b6db9f60f1",
+  "scipy-1.17.1-cp312-cp312-macosx_12_0_arm64.whl": "fcb310ddb270a06114bb64bbe53c94926b943f5b7f0842194d585c65eb4edd76",
+  "mlx-0.31.1-cp312-cp312-macosx_14_0_arm64.whl": "8a63b31a398c9519f2bb0c81cf3865d9baca4ff573ffc31ead465d18286184e8",
+  "mlx_metal-0.31.1-py3-none-macosx_14_0_arm64.whl": "70741174131dbf7fdd479cb730e06e08c358eac3bf7905d9e884e7960cfdd5b8"
+}
