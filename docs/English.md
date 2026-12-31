@@ -2,6 +2,15 @@
 
 [Built with Bilge](https://bilge.gov.tr/license) · [Türkçe](../README.md) · [Downloads](https://github.com/turkerbdonmez/TUSGPT-Decide/releases/tag/v1.2.2) · [SHA-256 checksums](SHA256SUMS)
 
+<p align="center">
+  <a href="https://huggingface.co/turkerberkdonmez/TUSGPT-Decide-Reranker#english"><img src="links/reranker.svg" width="32%" alt="Reranker · Hugging Face"></a>
+  <a href="https://huggingface.co/turkerberkdonmez/TUSGPT-Decide-GGUF#english"><img src="links/gguf.svg" width="32%" alt="Direct GGUF · Hugging Face"></a>
+  <a href="https://huggingface.co/spaces/TUSGPT-Labs/TUSGPT-Decide"><img src="links/labs-en.svg" width="32%" alt="Compare models on TUSGPT Labs"></a>
+</p>
+
+**Online demos** · [Reranker](https://huggingface.co/spaces/turkerberkdonmez/TUSGPT-Decide-Reranker-Demo) · [Direct GGUF](https://huggingface.co/spaces/turkerberkdonmez/TUSGPT-Decide-GGUF-Demo)<br>
+Hugging Face processes demo inputs online. Use fictional cases only.
+
 TUSGPT-Decide ranks ICD-10 entries for a case written in **Turkish**. You can use the app in English or Turkish. The language setting changes the controls and messages. The original case text, examples and Turkish ICD titles stay in Turkish.
 
 **For research with fictional cases only.** Do not enter personal health information. The order of results does not indicate disease probability. The app has not been validated for clinical use.

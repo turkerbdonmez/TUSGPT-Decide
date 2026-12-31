@@ -2,6 +2,15 @@
 
 **[Built with Bilge](https://bilge.gov.tr/license)** · Masaüstü uygulaması 1.2.2 · [English quick start](docs/English.md)
 
+<p align="center">
+  <a href="https://huggingface.co/turkerberkdonmez/TUSGPT-Decide-Reranker"><img src="docs/links/reranker.svg" width="32%" alt="Reranker · Hugging Face"></a>
+  <a href="https://huggingface.co/turkerberkdonmez/TUSGPT-Decide-GGUF"><img src="docs/links/gguf.svg" width="32%" alt="Direct GGUF · Hugging Face"></a>
+  <a href="https://huggingface.co/spaces/TUSGPT-Labs/TUSGPT-Decide"><img src="docs/links/labs-tr.svg" width="32%" alt="TUSGPT Labs’ta karşılaştır"></a>
+</p>
+
+**Çevrimiçi demolar** · [Reranker](https://huggingface.co/spaces/turkerberkdonmez/TUSGPT-Decide-Reranker-Demo) · [Direct GGUF](https://huggingface.co/spaces/turkerberkdonmez/TUSGPT-Decide-GGUF-Demo)<br>
+Demolar olgu metnini Hugging Face’e gönderir. Yalnızca kurgusal olgu girin.
+
 Türkçe bir olgu yazın. TUSGPT-Decide, ICD-10 kodlarını Türkçe başlıklarıyla sıralar. İlk görünümde beş aday gösterir. Her olguyu bilgisayarınızda bağımsız olarak işler.
 
 **Araştırma amaçlıdır.** Sıralama hastalık olasılığını göstermez. Uygulama klinik kullanım için doğrulanmamıştır. Yalnızca kurgusal olgularla deneyin.

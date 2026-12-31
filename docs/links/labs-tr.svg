@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="292" height="66" viewBox="0 0 292 66">
+<title>Karşılaştır · TUSGPT LABS</title>
+<defs><linearGradient id="a"><stop stop-color="#493392"/><stop offset="1" stop-color="#694ccf"/></linearGradient></defs>
+<rect width="292" height="66" rx="13" fill="url(#a)"/>
+<g fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-weight="700">
+<text x="19" y="22" font-size="12" letter-spacing="1.7">TUSGPT LABS</text>
+<text x="18" y="48" font-size="24" letter-spacing="-.5">Karşılaştır</text></g>
+<circle cx="257" cy="33" r="19" fill="#ffffff" fill-opacity=".12"/>
+<path d="M250 40l14-14m-13 0h13v13" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="292" height="66" viewBox="0 0 292 66">
+<title>Reranker · HUGGING FACE</title>
+<defs><linearGradient id="a"><stop stop-color="#80ffdf"/><stop offset="1" stop-color="#2ad8d7"/></linearGradient></defs>
+<rect width="292" height="66" rx="13" fill="url(#a)"/>
+<g fill="#061e33" font-family="Arial,Helvetica,sans-serif" font-weight="700">
+<text x="19" y="22" font-size="12" letter-spacing="1.7">HUGGING FACE</text>
+<text x="18" y="48" font-size="24" letter-spacing="-.5">Reranker</text></g>
+<circle cx="257" cy="33" r="19" fill="#061e33" fill-opacity=".12"/>
+<path d="M250 40l14-14m-13 0h13v13" stroke="#061e33" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
