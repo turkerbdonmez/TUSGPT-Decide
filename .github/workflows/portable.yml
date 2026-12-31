@@ -49,5 +49,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon-x11-0 libx11-xcb1 libxcb-cursor0 libgomp1
           tar -xzf "$ARCHIVE"
           ./TUSGPT-Decide/python/bin/python3.12 -I -B -X utf8 check.py TUSGPT-Decide

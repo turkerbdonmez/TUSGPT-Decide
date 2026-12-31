@@ -74,7 +74,11 @@ jobs:
           status=$(curl -sS --retry 3 --output package.json --write-out '%{http_code}' \
             -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$PACKAGE_API")
           case "$status" in
-            200) package_check ;;
+            200)
+              jq '{visibility,html_url,repository:.repository.full_name,version_count,owner:.owner.login}' package.json
+              gh api graphql -f query='query { repository(owner:"turkerbdonmez",name:"TUSGPT-Decide") { packages(first:10) { nodes { name packageType } } } }' --jq '.data.repository.packages.nodes' || true
+              package_check
+              ;;
             404) echo 'No existing package visible to this repository.' ;;
             *) echo "::error::Package lookup failed (HTTP $status)" ; exit 1 ;;
           esac
