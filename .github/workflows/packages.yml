@@ -65,36 +65,20 @@ jobs:
           cmp expected.txt release/SHA256SUMS
           (cd release && sha256sum "${files[@]}") | cmp - expected.txt
 
-          # A new container package is private by default. Never replace a public
-          # package or a package owned by a different project.
+          # GHCR can omit the repository field for generic OCI artifacts. Require
+          # the private package owned by this account and check each source digest.
           package_check() {
-            test -s package.json && jq -e --arg repo "$GITHUB_REPOSITORY" \
-              '.visibility == "private" and .repository.full_name == $repo' package.json >/dev/null
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg owner "$GITHUB_REPOSITORY_OWNER" \
+              '.visibility == "private" and .name == "tusgpt-decide" and
+               .owner.login == $owner and .package_type == "container" and
+               (.repository == null or .repository.full_name == $repo)' package.json >/dev/null
           }
-          status=$(curl -sS --retry 3 --output package.json --write-out '%{http_code}' \
-            -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$PACKAGE_API")
-          case "$status" in
-            200)
-              jq '{visibility,html_url,repository:.repository.full_name,version_count,owner:.owner.login}' package.json
-              if ! package_check; then
-                jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" \
-                  '.owner.login == $owner and .visibility == "private" and
-                   .repository == null and .version_count == 2' package.json >/dev/null
-                gh api "$PACKAGE_API/versions" | jq -e \
-                  'map(.name) | sort == ["sha256:c223578ce2ea5df991fab8344b181ce7ad478e4b5898dc2e7a520b3b9b83a320",
-                                         "sha256:f6f152aa1ea5b766d28abaf8eee231a65f92d136ced55a4829d49bbb9e352acb"]' >/dev/null
-                # GHCR only reads the repository label on initial publication.
-                # Keep the two existing test manifests untouched.
-                REGISTRY_PATH="$REGISTRY_PATH-desktop"
-                PACKAGE_API="$PACKAGE_API-desktop"
-                code=$(curl -sS --retry 3 --output package.json --write-out '%{http_code}' \
-                  -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$PACKAGE_API")
-                if [[ $code != 404 ]]; then [[ $code == 200 ]] && package_check || exit 1; fi
-              fi
-              ;;
-            404) echo 'No existing package visible to this repository.' ;;
-            *) echo "::error::Package lookup failed (HTTP $status)" ; exit 1 ;;
-          esac
+          gh api "$PACKAGE_API" > package.json
+          package_check
+          jq '{visibility,html_url,repository:.repository.full_name,version_count}' package.json
+          gh api "$PACKAGE_API/versions" > versions.json
+          jq -e 'any(.[]; .name == "sha256:c223578ce2ea5df991fab8344b181ce7ad478e4b5898dc2e7a520b3b9b83a320" and
+                 .metadata.container.tags == ["v1.2.2-linux-x86_64"])' versions.json > /dev/null
 
           export DOCKER_CONFIG="$RUNNER_TEMP/desktop-registry"
           mkdir -m 700 -p "$DOCKER_CONFIG"
@@ -111,35 +95,38 @@ jobs:
             (
               cd publish
               sha256sum "$file" > SHA256SUMS
-              # GHCR associates the package with a repository from config labels.
-              # The downloadable layers are the original archive and its checksum.
-              jq -n --arg src "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-                --arg rev "$revision" --arg version "$tag" --arg time "$published" \
-                '{created:$time,os:"unknown",architecture:"unknown",
-                 config:{Labels:{"org.opencontainers.image.source":$src,
-                   "org.opencontainers.image.revision":$rev,
-                   "org.opencontainers.image.version":$version,
-                   "org.opencontainers.image.description":"TUSGPT-Decide desktop archive. Download with ORAS."}}}' > config.json
-              oras push --config config.json:application/vnd.oci.image.config.v1+json \
-                --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-                --annotation "org.opencontainers.image.revision=$revision" \
-                --annotation "org.opencontainers.image.version=$tag" \
-                --annotation "org.opencontainers.image.created=$published" \
-                --annotation "org.opencontainers.image.description=TUSGPT-Decide · Desktop downloads via ORAS" \
-                "$ref" "$file:$mime" SHA256SUMS:text/plain
+              # This is a desktop archive for ORAS. Preserve published tags.
+              if ! jq -e --arg tag "$tag" 'any(.[]; .metadata.container.tags | index($tag))' ../versions.json > /dev/null; then
+                jq -n --arg src "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+                  --arg rev "$revision" --arg version "$tag" --arg time "$published" \
+                  '{created:$time,os:"unknown",architecture:"unknown",
+                   config:{Labels:{"org.opencontainers.image.source":$src,
+                     "org.opencontainers.image.revision":$rev,
+                     "org.opencontainers.image.version":$version,
+                     "org.opencontainers.image.description":"TUSGPT-Decide desktop archive. Download with ORAS."}}}' > config.json
+                oras push --config config.json:application/vnd.oci.image.config.v1+json \
+                  --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+                  --annotation "org.opencontainers.image.revision=$revision" \
+                  --annotation "org.opencontainers.image.version=$tag" \
+                  --annotation "org.opencontainers.image.created=$published" \
+                  --annotation "org.opencontainers.image.description=TUSGPT-Decide · Desktop downloads via ORAS" \
+                  "$ref" "$file:$mime" SHA256SUMS:text/plain
+              fi
             )
-            if [[ $i == 0 ]]; then
-              for attempt in 1 2 3 4 5; do
-                if gh api "$PACKAGE_API" > package.json && package_check; then break; fi
-                sleep 3
-              done
-              jq '{visibility,html_url,repository:.repository.full_name,version_count}' package.json
-              package_check
-              jq -r '.html_url, .visibility, .repository.full_name' package.json
-            fi
+            oras manifest fetch "$ref" > manifest.json
+            jq -e --arg src "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --arg rev "$revision" --arg file "$file" \
+              --arg sum "sha256:$(sha256sum "publish/$file" | cut -d ' ' -f1)" \
+              '.annotations["org.opencontainers.image.source"] == $src and
+               .annotations["org.opencontainers.image.revision"] == $rev and
+               (.layers | length == 2 and any(.[]; .annotations["org.opencontainers.image.title"] == $file and .digest == $sum))' manifest.json >/dev/null
             oras pull --output "download/$tag" "$ref"
             cmp publish/SHA256SUMS "download/$tag/SHA256SUMS"
             (cd "download/$tag" && sha256sum --check --strict SHA256SUMS)
             mv publish "published-$tag"
             echo "Verified $ref" >> "$GITHUB_STEP_SUMMARY"
           done
+          gh api "$PACKAGE_API" > package.json
+          package_check
+          jq '{visibility,html_url,repository:.repository.full_name,version_count}' package.json
+          gh api "$PACKAGE_API/versions" --jq '.[].metadata.container.tags[]'
